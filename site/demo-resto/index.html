@@ -295,16 +295,18 @@ footer{border-top:3px double var(--encre);margin-top:8px;padding:8px 0 0;color:v
 
 <dialog id="settings"><div class="dlg">
   <h3>Réglages de la démo</h3>
-  <p>Enregistrés sur cet appareil uniquement. La clé OpenAI reste sur le serveur n8n, jamais dans cette page.</p>
+  <p>Tout est déjà réglé : il n'y a rien à saisir. Ces champs servent seulement à forcer d'autres valeurs sur cet appareil. La clé OpenAI reste sur le serveur n8n, jamais dans cette page.</p>
   <label>Adresse du webhook n8n<input id="sUrl" placeholder="https://…/webhook/demo-resto-session" autocomplete="off"></label>
   <label>Code de la démo (PIN)<input id="sPin" type="password" autocomplete="off"></label>
   <label>Modèle de réflexion (délégation)<input id="sBackend" placeholder="gpt-6-luna"></label>
   <label>Voix<select id="sVoice"></select></label>
   <label>Durée max d'un appel (minutes)<input id="sMax" type="number" min="1" max="15"></label>
   <details><summary style="cursor:pointer;font-size:13px;color:var(--mute)">Journal technique</summary><div class="log" id="log"></div></details>
-  <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn ghost" id="sClose">Fermer</button><button class="btn red" id="sSave">Enregistrer</button></div>
+  <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn ghost" id="sReset">Réglages d'origine</button><button class="btn ghost" id="sClose">Fermer</button><button class="btn red" id="sSave">Enregistrer</button></div>
 </div></dialog>
 
+<!-- Écrit par le déploiement sur le serveur (jamais dans le dépôt) : code PIN de la démo -->
+<script src="config.js"></script>
 <script>
 "use strict";
 /* ================= Données de la carte (indicatives) ================= */
@@ -353,7 +355,9 @@ const store = {
   get(k,d){try{const v=localStorage.getItem('tonio_resto_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
   set(k,v){try{localStorage.setItem('tonio_resto_'+k,JSON.stringify(v))}catch(e){}}
 };
-const cfg = Object.assign({url:'',pin:'',backend:'gpt-6-luna',voice:'marin',max:6}, store.get('cfg',{}));
+/* Réglages : valeurs par défaut (webhook n8n Ton.io + PIN injecté au déploiement), sauf ce qui a été modifié dans ⚙︎ sur cet appareil */
+const DEFAUTS = Object.assign({url:'https://n8n.srv2242583.hstgr.cloud/webhook/demo-resto-session',pin:'',backend:'gpt-6-luna',voice:'marin',max:6}, window.DEMO_CONFIG||{});
+const cfg = Object.assign({}, DEFAUTS, Object.fromEntries(Object.entries(store.get('cfg',{})).filter(([k,v])=>v!==''&&v!=null&&v!==DEFAUTS[k])));
 const S = Object.assign({table:12, carts:{}, tickets:[], resas:[], calls:0, secondes:0, nextTicket:101}, store.get('state',{}));
 const save = () => store.set('state',S);
 const log = (...a) => { const el=$('#log'); if(el){ el.textContent += new Date().toLocaleTimeString('fr-FR')+' '+a.map(x=>typeof x==='string'?x:JSON.stringify(x)).join(' ')+'\n'; el.scrollTop=1e9; } console.log(...a); };
@@ -559,7 +563,7 @@ class LiveCall{
         delegation:{type:'responses',responses:{model:cfg.backend||'gpt-6-luna',instructions:BACK[this.mode](),tools:TOOLS[this.mode],tool_choice:'auto',parallel_tool_calls:true,reasoning:{effort:'low'}}}};
       const res=await fetch(cfg.url,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({pin:cfg.pin,mode:this.mode,sdp:pc.localDescription.sdp,session})});
       const txt=await res.text(); let data; try{data=JSON.parse(txt)}catch(e){data=null}
-      if(!res.ok||!data||!data.transport||!data.transport.sdp){log('réponse serveur',res.status,txt.slice(0,600));throw new Error('Le serveur a refusé ('+res.status+')')}
+      if(!res.ok||!data||!data.transport||!data.transport.sdp){log('réponse serveur',res.status,txt.slice(0,600));throw new Error(res.status===404?'Le workflow n8n de la démo n\'est pas activé':((data&&data.error&&data.error.message)||'Le serveur a refusé ('+res.status+')'))}
       log('session',data.session&&data.session.id);
       await pc.setRemoteDescription({type:'answer',sdp:data.transport.sdp});
       S.calls++;save();this.t0=Date.now();
@@ -680,7 +684,10 @@ VOICES.forEach(v=>{const o=document.createElement('option');o.value=o.textConten
 function openSettings(){$('#sUrl').value=cfg.url;$('#sPin').value=cfg.pin;$('#sBackend').value=cfg.backend;$('#sVoice').value=cfg.voice;$('#sMax').value=cfg.max;dlg.showModal()}
 $('#openSettings').onclick=openSettings;
 $('#sClose').onclick=()=>dlg.close();
-$('#sSave').onclick=()=>{cfg.url=$('#sUrl').value.trim();cfg.pin=$('#sPin').value.trim();cfg.backend=$('#sBackend').value.trim()||'gpt-6-luna';cfg.voice=$('#sVoice').value;cfg.max=Math.min(15,Math.max(1,+$('#sMax').value||6));store.set('cfg',cfg);dlg.close()};
+$('#sSave').onclick=()=>{cfg.url=$('#sUrl').value.trim()||DEFAUTS.url;cfg.pin=$('#sPin').value.trim()||DEFAUTS.pin;cfg.backend=$('#sBackend').value.trim()||DEFAUTS.backend;cfg.voice=$('#sVoice').value;cfg.max=Math.min(15,Math.max(1,+$('#sMax').value||6));
+  // On ne garde sur l'appareil que ce qui diffère des réglages par défaut
+  store.set('cfg',Object.fromEntries(Object.entries(cfg).filter(([k,v])=>v!==DEFAUTS[k])));dlg.close()};
+$('#sReset').onclick=()=>{store.set('cfg',{});Object.assign(cfg,DEFAUTS);openSettings()};
 // Lien de préconfiguration : …/demo-resto/#url=…&pin=…
 (function(){const h=new URLSearchParams(location.hash.slice(1));if(h.get('url')){cfg.url=h.get('url');if(h.get('pin'))cfg.pin=h.get('pin');store.set('cfg',cfg);history.replaceState(null,'',location.pathname)}})();
 

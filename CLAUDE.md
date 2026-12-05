@@ -8,6 +8,8 @@ Antoine pilote souvent à la voix depuis son téléphone : reformule en une phra
 - `site/` — **exactement** ce qui est en ligne dans `public_html` (index, mentions légales, robots.txt, sitemap.xml, .htaccess, images…).
 - `site/demo-resto/` — démo privée Ton.io Voice (restauration), `noindex` et protégée par mot de passe (identifiant `demo`).
 - `n8n/` — exports des workflows n8n (sans aucun secret : la clé OpenAI vit uniquement dans le credential n8n).
+- Démo resto ↔ n8n : l'adresse du webhook est écrite dans la page ; le code PIN (secret GitHub `DEMO_N8N_PIN`, identique à celui du
+  nœud « Vérifier et préparer » dans n8n) est écrit au déploiement dans `demo-resto/config.js`, sur le serveur uniquement.
 - `.deploy-exclude` — fichiers du serveur jamais envoyés, écrasés ni supprimés (.well-known, cgi-bin, logs, sauvegardes, secrets).
 
 ## Flux de travail
