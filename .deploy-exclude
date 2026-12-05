@@ -17,3 +17,4 @@ php.ini
 .env*
 # Écrit sur le serveur par le déploiement (code PIN de la démo, depuis le secret DEMO_N8N_PIN) : jamais dans le dépôt
 /demo-resto/config.js
+/demo-vente/config.js
