@@ -18,12 +18,25 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Sécurité — ne jamais déployer un site vide
-        run: test -f site/index.html || { echo "::error::site/index.html absent : déploiement annulé (l'import a-t-il été mergé ?)"; exit 1; }
+        run: |
+          if [ ! -f site/index.html ]; then
+            echo "::error::site/index.html absent : déploiement annulé (l'import a-t-il été mergé ?)"
+            exit 1
+          fi
 
       - name: Préparer la connexion SSH
         run: |
           mkdir -p ~/.ssh
-          printf '%s\n' "${{ secrets.SSH_KEY }}" > ~/.ssh/deploy && chmod 600 ~/.ssh/deploy
+          # tr -d '\r' : la clé copiée depuis Windows contient des retours chariot qui la rendent illisible.
+          printf '%s\n' "${{ secrets.SSH_KEY }}" | tr -d '\r' > ~/.ssh/deploy && chmod 600 ~/.ssh/deploy
+          if ! ssh-keygen -y -f ~/.ssh/deploy > /dev/null; then
+            # Diagnostic sans rien révéler : type de contenu, nombre de lignes, première et dernière ligne si ce sont des balises.
+            echo "Lignes : $(wc -l < ~/.ssh/deploy) — octets : $(wc -c < ~/.ssh/deploy)"
+            head -1 ~/.ssh/deploy | grep -oE '^(-----[A-Z ]+-----|ssh-[a-z0-9]+)' | sed 's/^/Début : /' || echo "Début : ni balise BEGIN ni clé publique"
+            tail -1 ~/.ssh/deploy | grep -oE '^-----[A-Z ]+-----$' | sed 's/^/Fin : /' || echo "Fin : pas de balise END"
+            echo "::error::SSH_KEY illisible : recoller la clé privée complète (lignes BEGIN et END comprises)"; exit 1
+          fi
+          echo "Empreinte de la clé utilisée : $(ssh-keygen -lf ~/.ssh/deploy | cut -d' ' -f2)"
           ssh-keyscan -p "${{ secrets.SSH_PORT }}" "${{ secrets.SSH_HOST }}" >> ~/.ssh/known_hosts 2>/dev/null
 
       - name: Envoyer le site
