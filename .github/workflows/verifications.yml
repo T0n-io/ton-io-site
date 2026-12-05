@@ -19,7 +19,7 @@ jobs:
       - name: Chaque page HTML a un <title> et une langue
         run: |
           err=0
-          for f in $(find site -name '*.html' 2>/dev/null); do
+          for f in $(find site -name '*.html' ! -name 'google*.html' 2>/dev/null); do  # fichiers de validation Google exclus
             grep -qi '<title>' "$f" || { echo "::error file=$f::<title> manquant"; err=1; }
             grep -qiE '<html[^>]*lang=' "$f" || { echo "::warning file=$f::attribut lang manquant"; }
           done
