@@ -5,176 +5,221 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Démo Ton.io Voice — 3 Brasseurs Valenciennes</title>
-<meta name="theme-color" content="#0B272B">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&family=Staatliches&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#24170f">
 <style>
+/* Polices auto-hébergées (fonts/LICENCES.txt) : aucun appel externe */
+@font-face{font-family:"Gazette Gothique";src:url(fonts/unifraktur.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Gazette Titre";src:url(fonts/playfair-900.woff2) format("woff2");font-weight:900;font-display:swap}
+@font-face{font-family:"Gazette Titre";src:url(fonts/playfair-italic.woff2) format("woff2");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:"Gazette Rubrique";src:url(fonts/oswald-500.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Gazette Texte";src:url(fonts/oldstandard-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Gazette Texte";src:url(fonts/oldstandard-italic.woff2) format("woff2");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:"Gazette Texte";src:url(fonts/oldstandard-700.woff2) format("woff2");font-weight:700;font-display:swap}
+
 :root{
-  /* Charte 3 Brasseurs (couleurs et polices globales du site 3brasseurs.com) */
-  --rouge:#C2372E; --rouge-f:#a12c24; --bois:#0B272B; --bois2:#0f3338; --bois3:#16424a;
-  --creme:#F3EFE7; --papier:#ffffff; --sable:#FFEFD2; --ambre:#F8B82A; --ambre-c:#F8B82A; --vert:#4E7F31;
-  --ink:#262626; --mute:#54595F; --line:#e3dccf; --ardoise:#202020;
-  --titre:veneer,"Staatliches","Rubik",sans-serif; --texte:"Rubik",system-ui,sans-serif;
-  --r:14px;
+  /* Ambiance brasserie : bois sombre, papier de gazette, encre, rouge brasserie, cuivre des cuves, ardoise */
+  --bois:#24170f; --bois2:#3a2516; --cadre:#5b3920;
+  --papier:#efe5cf; --papier2:#e4d7ba; --encre:#1d1914; --encre2:#4d453a; --filet:#b9a983;
+  --rouge:#a3261e; --rouge-f:#7f1c16; --cuivre:#b8703a; --cuivre-c:#e0a466; --cuivre-f:#7a4422;
+  --ardoise:#25292b; --craie:#ece7dc; --craie2:#a9aeab; --vert:#466f31; --ambre:#d9a23b;
+  --gothique:"Gazette Gothique","Old English Text MT",serif;
+  --titre:"Gazette Titre",Georgia,serif; --rubrique:"Gazette Rubrique","Arial Narrow",sans-serif; --texte:"Gazette Texte",Georgia,serif;
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .25 0 0 0 0 .2 0 0 0 0 .12 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
 }
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{font:16px/1.45 var(--texte);background:var(--creme);color:var(--ink);-webkit-tap-highlight-color:transparent}
-button{font:inherit;cursor:pointer}
+html{background:#24170f}
+body{font:17px/1.45 var(--texte);color:var(--encre);-webkit-tap-highlight-color:transparent;
+  background:
+    radial-gradient(130% 70% at 50% -10%,rgba(255,180,110,.13),transparent 60%),
+    repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 2px,transparent 2px 11px,rgba(255,220,180,.025) 11px 12px,transparent 12px 31px),
+    linear-gradient(180deg,#2a1a10,#21150d 45%,#2b1b11);
+  background-attachment:fixed}
+button{font:inherit;cursor:pointer;color:inherit}
 .hidden{display:none!important}
 
-/* Barre du haut */
-.top{position:sticky;top:0;z-index:20;background:var(--bois);color:#fff;border-bottom:4px solid var(--rouge)}
-.top .in{display:flex;align-items:center;gap:14px;padding:10px max(14px,env(safe-area-inset-left));max-width:1400px;margin:0 auto}
-.logo{height:38px;width:auto;display:block}
-.wordmark{font:400 26px/1 var(--titre);text-transform:uppercase;letter-spacing:.02em;white-space:nowrap}
-.wordmark b{color:var(--rouge)}
-.lieu{font-size:13px;opacity:.85;line-height:1.2}
-.lieu b{display:block;font-size:15px;opacity:1}
-.badge{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:99px;padding:6px 10px;white-space:nowrap}
-.badge i{width:8px;height:8px;border-radius:50%;background:var(--ambre-c);display:inline-block}
-.gear{background:none;border:0;color:#fff;font-size:20px;padding:6px}
-.tabs{display:flex;gap:6px;overflow-x:auto;padding:0 max(10px,env(safe-area-inset-left)) 10px;max-width:1400px;margin:0 auto;scrollbar-width:none}
-.tabs button{flex:none;border:1px solid rgba(255,255,255,.2);background:transparent;color:#fff;border-radius:99px;padding:9px 14px;font-weight:600;font-size:14px}
-.tabs button[aria-selected=true]{background:var(--rouge);border-color:var(--rouge)}
+/* La feuille de journal posée sur la table */
+.gazette{max-width:1320px;margin:18px auto 26px;background:var(--grain),linear-gradient(180deg,var(--papier),var(--papier2));
+  box-shadow:0 30px 60px -25px rgba(0,0,0,.85),0 2px 0 rgba(255,255,255,.25) inset;padding:0 clamp(12px,2.6vw,34px) 18px;position:relative}
+@media(max-width:700px){.gazette{margin:0;box-shadow:none}}
 
-main{max-width:1400px;margin:0 auto;padding:16px max(12px,env(safe-area-inset-left)) 40px}
-.grid{display:grid;gap:16px}
-@media(min-width:1100px){.grid.duo{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)}}
-.card{background:var(--papier);border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:0 10px 30px -22px rgba(40,20,10,.6)}
-.card h2{margin:0 0 4px;font:400 26px/1.05 var(--titre);text-transform:uppercase;letter-spacing:.01em}
-.card .sub{margin:0 0 12px;color:var(--mute);font-size:14px}
+/* Manchette */
+.masthead{padding:18px 0 0;text-align:center}
+.ears{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px}
+.ear{font:500 11px/1.25 var(--rubrique);text-transform:uppercase;letter-spacing:.08em;color:var(--encre2);border:1px solid var(--encre);padding:6px 8px;justify-self:start;max-width:150px;text-align:center}
+.ear.right{justify-self:end;display:flex;align-items:center;gap:8px;text-align:left}
+.gear{background:none;border:0;font-size:20px;padding:2px 4px;line-height:1}
+.title{margin:0;font:400 clamp(46px,9vw,108px)/.95 var(--gothique);letter-spacing:.01em;animation:encre 1.4s ease-out both}
+.title small{font-size:.42em;vertical-align:.55em;margin-right:.12em}
+@keyframes encre{from{opacity:0;filter:blur(6px);transform:scale(1.03)}to{opacity:1;filter:none;transform:none}}
+.sous-titre{font:italic 400 clamp(15px,2vw,19px)/1.2 var(--titre);margin:2px 0 10px;color:var(--encre2)}
+.dateline{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:3px solid var(--encre);border-bottom:1px solid var(--encre);
+  box-shadow:0 -6px 0 -5px var(--encre);padding:6px 2px;font:500 12px/1.2 var(--rubrique);text-transform:uppercase;letter-spacing:.09em}
+.ticker{display:flex;align-items:center;overflow:hidden;white-space:nowrap;border-bottom:1px solid var(--encre);padding:6px 0;font:italic 15px/1.2 var(--texte)}
+.ticker .defil{flex:1;overflow:hidden}
+.ticker b{flex:none;position:relative;z-index:1;font:500 12px var(--rubrique);text-transform:uppercase;letter-spacing:.1em;color:var(--papier);background:var(--rouge);padding:2px 6px;margin-right:10px}
+.ticker span{display:inline-block;padding-left:100%;animation:defile 38s linear infinite}
+@keyframes defile{to{transform:translateX(-100%)}}
+@media(prefers-reduced-motion:reduce){.ticker span{animation:none;padding-left:0}.title{animation:none}}
+@media(max-width:600px){.ears{grid-template-columns:1fr auto}.ear:not(.right){display:none}.dateline span:nth-child(3){display:none}}
+
+/* Rubriques (onglets) */
+.tabs{position:sticky;top:0;z-index:20;display:flex;overflow-x:auto;scrollbar-width:none;background:var(--grain),var(--papier);border-bottom:3px double var(--encre);margin:0 calc(-1*clamp(12px,2.6vw,34px));padding:0 clamp(12px,2.6vw,34px)}
+.tabs button{flex:none;border:0;background:none;padding:11px 14px 9px;font:500 14px/1 var(--rubrique);text-transform:uppercase;letter-spacing:.08em;color:var(--encre2);border-right:1px solid var(--filet)}
+.tabs button:last-child{border-right:0}
+.tabs button[aria-selected=true]{color:var(--rouge);box-shadow:inset 0 -3px 0 var(--rouge)}
+
+main{padding:16px 0 10px}
+.grid{display:grid;gap:18px}
+@media(min-width:1100px){.grid.duo{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:0}
+  .grid.duo>:first-child{padding-right:22px}.grid.duo>:last-child{padding-left:22px;border-left:1px solid var(--encre)}}
+
+/* Articles */
+.card{border-top:3px solid var(--encre);padding:12px 0 6px;position:relative}
+.card[data-rubrique]::before{content:attr(data-rubrique);display:block;font:500 12px/1 var(--rubrique);text-transform:uppercase;letter-spacing:.14em;color:var(--rouge);margin-bottom:6px}
+.card h2{margin:0 0 4px;font:900 clamp(26px,3.2vw,34px)/1.02 var(--titre);letter-spacing:-.01em}
+.card .sub{margin:0 0 12px;font-style:italic;color:var(--encre2);font-size:15.5px}
 .row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 
-/* Assistant vocal */
-.voice{background:radial-gradient(120% 90% at 50% 0%,var(--bois3),var(--bois));color:#fff;border:0}
-.voice .sub{color:#cfe0df}
+/* L'assistant : encart noir façon réclame, robinet de cuivre */
+.voice{background:var(--encre);color:var(--papier);border:0;outline:1px solid var(--encre);outline-offset:4px;padding:16px;margin:4px}
+.voice.card[data-rubrique]::before{color:var(--cuivre-c)}
+.voice .sub{color:#cfc4ad}
 .mic-wrap{display:flex;flex-direction:column;align-items:center;gap:10px;padding:8px 0 4px}
-.mic{width:116px;height:116px;border-radius:50%;border:0;background:var(--rouge);color:#fff;font-size:42px;box-shadow:0 0 0 0 rgba(196,22,28,.6);transition:transform .15s}
+.mic{width:118px;height:118px;border-radius:50%;border:0;font-size:40px;color:#fff;
+  background:radial-gradient(circle at 35% 30%,#f7cf9b 0,var(--cuivre-c) 18%,var(--cuivre) 48%,var(--cuivre-f) 100%);
+  box-shadow:0 0 0 6px #3b2a1c,0 0 0 8px var(--cuivre-f),0 14px 24px -8px #000,inset 0 -8px 16px rgba(0,0,0,.35);transition:transform .15s}
 .mic:active{transform:scale(.96)}
-.mic.live{background:var(--vert);animation:pulse 1.8s infinite}
-.mic.busy{background:var(--ambre)}
-@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(47,143,91,.6)}70%{box-shadow:0 0 0 22px rgba(47,143,91,0)}100%{box-shadow:0 0 0 0 rgba(47,143,91,0)}}
-.status{font-weight:600;min-height:1.4em;text-align:center}
-.modes{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
-.modes button{border:1px solid rgba(255,255,255,.25);background:transparent;color:#fff;border-radius:99px;padding:6px 12px;font-size:13px}
-.modes button[aria-pressed=true]{background:#fff;color:var(--bois)}
-.hint{font-size:12px;color:#b9cfcd;text-align:center}
-.chat{margin-top:12px;display:flex;flex-direction:column;gap:8px;max-height:300px;overflow-y:auto;padding:4px}
-.bub{max-width:88%;padding:9px 12px;border-radius:14px;font-size:14.5px;line-height:1.4}
-.bub.ia{align-self:flex-start;background:#fff;color:var(--ink);border-bottom-left-radius:4px}
-.bub.client{align-self:flex-end;background:var(--rouge);color:#fff;border-bottom-right-radius:4px}
-.bub.sys{align-self:center;background:rgba(255,255,255,.1);color:#e4efee;font-size:12.5px;border-radius:99px;padding:5px 12px}
-.who{display:block;font-size:11px;opacity:.65;margin-bottom:2px;font-weight:600}
-.meter{font-size:12px;color:#b9cfcd;text-align:center}
+.mic.live{background:radial-gradient(circle at 35% 30%,#f2a59d 0,#c9463c 30%,var(--rouge) 60%,var(--rouge-f));animation:pulse 1.8s infinite}
+.mic.busy{filter:saturate(.6) brightness(1.1)}
+@keyframes pulse{0%{box-shadow:0 0 0 6px #3b2a1c,0 0 0 8px var(--cuivre-f),0 0 0 8px rgba(224,164,102,.5)}70%{box-shadow:0 0 0 6px #3b2a1c,0 0 0 8px var(--cuivre-f),0 0 0 30px rgba(224,164,102,0)}100%{box-shadow:0 0 0 6px #3b2a1c,0 0 0 8px var(--cuivre-f),0 0 0 8px rgba(224,164,102,0)}}
+.status{font:500 15px/1.3 var(--rubrique);text-transform:uppercase;letter-spacing:.06em;min-height:1.4em;text-align:center}
+.modes{display:flex;justify-content:center;flex-wrap:wrap;border:1px solid #6d5f4b}
+.modes button{border:0;background:transparent;color:var(--papier);padding:6px 12px;font:500 12px var(--rubrique);text-transform:uppercase;letter-spacing:.08em}
+.modes button[aria-pressed=true]{background:var(--papier);color:var(--encre)}
+.hint,.meter{font-size:13px;color:#bfb49c;text-align:center;font-style:italic}
+.chat{margin-top:12px;display:flex;flex-direction:column;gap:8px;max-height:320px;overflow-y:auto;padding:4px}
+.bub{max-width:90%;padding:8px 12px;font-size:16px;line-height:1.4}
+.bub.ia{align-self:flex-start;background:var(--papier);color:var(--encre);font-style:italic;border-left:4px solid var(--cuivre)}
+.bub.client{align-self:flex-end;background:#2f2820;color:var(--papier);border-right:4px solid var(--rouge)}
+.bub.sys{align-self:center;color:var(--cuivre-c);font:500 11.5px var(--rubrique);text-transform:uppercase;letter-spacing:.08em;padding:2px 8px}
+.who{display:block;font:500 10.5px var(--rubrique);text-transform:uppercase;letter-spacing:.1em;opacity:.7;margin-bottom:2px;font-style:normal}
 
-/* Commande */
-.table-pick{display:flex;align-items:center;gap:8px}
-.table-pick select{font:inherit;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:#fff}
-.order{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
-.order li{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 11px;animation:pop .35s ease}
-@keyframes pop{from{transform:translateY(8px) scale(.98)}}
-.qty{font-weight:800;color:var(--rouge)}
-.name small{display:block;color:var(--mute);font-size:12.5px}
-.sugg{display:inline-block;margin-top:3px;font-size:11px;font-weight:700;color:#5a3d00;background:var(--ambre);border-radius:99px;padding:2px 8px}
-.price{font-weight:700;white-space:nowrap}
-.empty{color:var(--mute);font-style:italic;padding:10px 2px}
-.total{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:12px;border-top:2px dashed var(--line);font-size:18px;font-weight:700}
-.total span:last-child{font:400 28px/1 var(--titre);color:var(--rouge)}
-.btn{border:0;border-radius:12px;padding:11px 16px;font-weight:700}
-.btn.red{background:var(--rouge);color:#fff;text-transform:uppercase;letter-spacing:.03em}
-.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
-.sent{margin-top:10px;background:#e7f4ec;color:#1f6b42;border-radius:12px;padding:10px 12px;font-weight:600}
+/* Bon de commande */
+.table-pick{display:flex;align-items:center;gap:8px;font:500 13px var(--rubrique);text-transform:uppercase;letter-spacing:.08em}
+.table-pick select{font:700 16px var(--texte);padding:4px 8px;border:1px solid #6d5f4b;background:var(--papier);color:var(--encre);border-radius:0}
+.order{list-style:none;margin:6px 0 0;padding:0}
+.order li{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:baseline;padding:8px 2px;border-bottom:1px dotted var(--encre2);animation:pop .35s ease;cursor:pointer}
+@keyframes pop{from{transform:translateY(8px);opacity:0}}
+.qty{font:900 18px var(--titre);color:var(--rouge)}
+.name small{display:block;color:var(--encre2);font-style:italic;font-size:14px}
+.sugg{display:inline-block;margin-top:3px;font:500 10.5px var(--rubrique);text-transform:uppercase;letter-spacing:.08em;color:var(--cuivre-f);border:1px solid var(--cuivre);padding:1px 6px}
+.price{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.empty{color:var(--encre2);font-style:italic;padding:10px 2px}
+.total{display:flex;justify-content:space-between;align-items:baseline;margin-top:10px;padding-top:8px;border-top:3px double var(--encre);font:500 15px var(--rubrique);text-transform:uppercase;letter-spacing:.1em}
+.total span:last-child{font:900 32px/1 var(--titre);color:var(--rouge);letter-spacing:0}
+.btn{border:0;border-radius:0;padding:11px 16px;font:500 14px/1 var(--rubrique);text-transform:uppercase;letter-spacing:.09em}
+.btn.red{background:var(--rouge);color:var(--papier);box-shadow:0 0 0 1px var(--papier) inset,0 0 0 2px var(--rouge)}
+.btn.ghost{background:transparent;border:1px solid var(--encre);color:var(--encre)}
+.sent{margin-top:10px;border:1px solid var(--vert);color:var(--vert);padding:8px 12px;font-style:italic}
 
-/* Carte */
-.menu-cats{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
-.menu-cats button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 12px;font-size:13px}
-.menu-cats button[aria-pressed=true]{background:var(--rouge);border-color:var(--rouge);color:#fff;border-color:var(--bois)}
-.menu{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
-.dish{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;text-align:left}
-.dish b{display:block;font-size:14px;line-height:1.25}
-.dish span{color:var(--mute);font-size:13px}
-.dish:hover{border-color:var(--rouge)}
-.note{font-size:12px;color:var(--mute);margin-top:8px}
+/* La carte, comme dans la gazette : colonnes et points de conduite */
+.menu-cats{display:flex;flex-wrap:wrap;gap:0;margin:2px 0 12px;border-top:1px solid var(--encre);border-bottom:1px solid var(--encre)}
+.menu-cats button{border:0;background:none;padding:7px 10px;font:500 12.5px var(--rubrique);text-transform:uppercase;letter-spacing:.08em;color:var(--encre2)}
+.menu-cats button[aria-pressed=true]{color:var(--papier);background:var(--encre)}
+.menu{columns:2 230px;column-gap:28px;column-rule:1px solid var(--filet)}
+.dish{display:flex;align-items:baseline;width:100%;background:none;border:0;padding:6px 0;text-align:left;break-inside:avoid;font-size:16px}
+.dish b{font-weight:700}
+.dish::after{content:"";flex:1 1 12px;order:1;border-bottom:2px dotted var(--encre2);margin:0 6px;transform:translateY(-4px)}
+.dish span{order:2;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dish:hover b,.dish:focus-visible b{color:var(--rouge)}
+.note{font-size:13px;color:var(--encre2);font-style:italic;margin-top:10px}
 
-/* Cuisine */
-.kds{background:var(--ardoise);color:#f3efe8;border:0}
-.kds .sub{color:#b9c3c1}
-.kds-cols{display:grid;gap:12px}
+/* Cuisine & bar : l'ardoise, cadre en bois */
+.kds{background:radial-gradient(80% 60% at 30% 20%,rgba(255,255,255,.06),transparent 70%),radial-gradient(60% 50% at 80% 90%,rgba(255,255,255,.04),transparent 70%),var(--ardoise);
+  color:var(--craie);border:10px solid var(--cadre);border-image:linear-gradient(135deg,#6b4527,#3d2614 40%,#6b4527 70%,#3a2413) 1;padding:14px;box-shadow:0 14px 30px -14px #000,inset 0 0 40px rgba(0,0,0,.5)}
+.kds.card[data-rubrique]::before{color:var(--cuivre-c)}
+.kds h2{font:italic 400 30px/1.05 var(--titre);color:var(--craie)}
+.kds .sub{color:var(--craie2)}
+.kds-cols{display:grid;gap:14px}
 @media(min-width:700px){.kds-cols{grid-template-columns:1fr 1fr}}
-.kds h3{margin:0 0 8px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#cfd8d6}
-.tickets{display:grid;gap:10px}
-.ticket{background:#fffdf7;color:var(--ink);border-radius:10px;padding:10px 12px;border-top:6px solid var(--rouge);box-shadow:0 8px 20px -12px #000}
-.ticket.fresh{animation:pop .4s ease}
-.ticket.bar{border-top-color:var(--ambre)}
-.ticket header span:first-child{font-family:var(--titre);font-weight:400;font-size:20px;text-transform:uppercase}
+.kds h3{margin:0 0 8px;font:500 13px var(--rubrique);letter-spacing:.14em;text-transform:uppercase;color:var(--craie2);border-bottom:1px dashed rgba(236,231,220,.35);padding-bottom:4px}
+.kds .badge{font:500 15px var(--rubrique);letter-spacing:.08em;border:1px solid rgba(236,231,220,.4);padding:4px 10px}
+.tickets{display:grid;gap:12px}
+.ticket{background:#fbf6e8;color:var(--encre);padding:10px 12px 14px;border-top:6px solid var(--rouge);box-shadow:0 10px 18px -10px #000;transform:rotate(-.4deg)}
+.ticket:nth-child(even){transform:rotate(.5deg)}
+.ticket.fresh{animation:pique .45s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pique{from{transform:translateY(-14px) rotate(-3deg);opacity:0}}
+.ticket.bar{border-top-color:var(--cuivre)}
 .ticket.ready{opacity:.55;border-top-color:var(--vert)}
-.ticket header{display:flex;justify-content:space-between;align-items:baseline;font-weight:800}
-.ticket .t{font-variant-numeric:tabular-nums;font-size:13px;color:var(--mute);font-weight:700}
+.ticket header{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.ticket header span:first-child{font:500 17px var(--rubrique);text-transform:uppercase;letter-spacing:.05em}
+.ticket .t{font:500 13px var(--rubrique);color:var(--encre2);font-variant-numeric:tabular-nums}
 .ticket ul{margin:6px 0;padding-left:0;list-style:none}
-.ticket li{padding:3px 0;border-bottom:1px dotted var(--line);font-size:15px}
-.ticket li em{display:block;color:var(--rouge);font-size:12.5px;font-style:normal;font-weight:700}
-.ticket .btn{width:100%;margin-top:6px;background:var(--bois);color:#fff;padding:8px}
-.kds .empty{color:#9fb0ad}
+.ticket li{padding:3px 0;border-bottom:1px dotted var(--filet);font-size:16px}
+.ticket li em{display:block;color:var(--rouge);font-size:14px}
+.ticket .btn{width:100%;margin-top:6px;background:var(--encre);color:var(--papier);padding:9px}
+.kds .empty{color:var(--craie2)}
 
-/* Réservations */
-.resa{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.resa li{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;animation:pop .35s ease}
-.resa .h{font:400 24px/1 var(--titre);color:var(--rouge);text-align:center;min-width:64px}
-.resa .h small{display:block;font:600 11px/1.2 system-ui;color:var(--mute);margin-top:3px}
-.resa small{color:var(--mute)}
-.phone{max-width:420px;margin:0 auto}
+/* Cahier de réservations */
+.resa{list-style:none;margin:0;padding:0}
+.resa li{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;padding:10px 2px;border-bottom:1px dotted var(--encre2);animation:pop .35s ease}
+.resa .h{font:900 28px/1 var(--titre);color:var(--rouge);text-align:center;min-width:72px}
+.resa .h small{display:block;font:500 11px/1.2 var(--rubrique);text-transform:uppercase;letter-spacing:.08em;color:var(--encre2);margin-top:4px}
+.resa small{color:var(--encre2);font-style:italic}
+.phone{max-width:460px;width:100%;justify-self:center}
 
-/* Résultats */
-.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px}
-.kpi b{display:block;font:400 32px/1.05 var(--titre);color:var(--rouge)}
-.kpi span{font-size:13px;color:var(--mute)}
+/* Les chiffres du jour */
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));border-top:1px solid var(--encre)}
+.kpi{padding:14px 10px;border-bottom:1px solid var(--filet);border-right:1px solid var(--filet)}
+.kpi b{display:block;font:900 36px/1.05 var(--titre);color:var(--rouge)}
+.kpi span{font-size:14.5px;font-style:italic;color:var(--encre2)}
 
 /* Réglages */
-dialog{border:0;border-radius:18px;padding:0;max-width:min(520px,94vw);width:100%}
-dialog::backdrop{background:rgba(20,10,5,.55)}
-.dlg{padding:18px}
-.dlg h3{margin:0 0 6px;font:400 26px var(--titre);text-transform:uppercase}
-.dlg label{display:grid;gap:4px;margin:10px 0;font-size:14px;font-weight:600}
-.dlg input,.dlg select{font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--line)}
-.dlg p{font-size:13px;color:var(--mute);margin:6px 0}
-.log{font:12px/1.4 ui-monospace,monospace;background:#111;color:#cde;max-height:160px;overflow:auto;padding:8px;border-radius:8px;white-space:pre-wrap}
-@media(max-width:440px){.lieu{display:none}}
-@media(max-width:600px){.lieu{font-size:12px}.lieu span{display:none}.badge{font-size:11px;padding:5px 8px}.badge .long{display:none}.logo{height:30px}.top .in{gap:10px}}
-footer{max-width:1400px;margin:0 auto;padding:0 16px 30px;color:var(--mute);font-size:12.5px;text-align:center}
+dialog{border:0;border-radius:0;padding:0;max-width:min(520px,94vw);width:100%;background:var(--grain),var(--papier);color:var(--encre);box-shadow:0 30px 60px -20px #000}
+dialog::backdrop{background:rgba(20,12,6,.65)}
+.dlg{padding:18px;border:3px double var(--encre);margin:8px}
+.dlg h3{margin:0 0 6px;font:900 26px var(--titre)}
+.dlg label{display:grid;gap:4px;margin:10px 0;font:500 13px var(--rubrique);text-transform:uppercase;letter-spacing:.06em}
+.dlg input,.dlg select{font:16px var(--texte);padding:9px 10px;border:1px solid var(--encre2);background:#fbf6e8;border-radius:0;text-transform:none;letter-spacing:0}
+.dlg p{font-size:14px;color:var(--encre2);margin:6px 0;font-style:italic}
+.log{font:12px/1.4 ui-monospace,monospace;background:#111;color:#cde;max-height:160px;overflow:auto;padding:8px;white-space:pre-wrap}
+footer{border-top:3px double var(--encre);margin-top:8px;padding:8px 0 0;color:var(--encre2);font-size:13px;font-style:italic;text-align:center}
 </style>
 </head>
 <body>
 
-<header class="top">
-  <div class="in">
-    <img class="logo" id="logo" src="https://www.3brasseurs.com/wp-content/uploads/2025/09/Logo-3-Brasseurs-Brasseurs-Blanc-1.png" alt="3 Brasseurs" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'wordmark',innerHTML:'<b>3</b> Brasseurs'}))">
-    <div class="lieu"><b>Valenciennes – Petite-Forêt</b><span>Assistant de salle et de réservation</span></div>
-    <span class="badge"><i></i>Démo<span class="long">&nbsp;Ton.io Voice</span></span>
-    <button class="gear" id="openSettings" aria-label="Réglages">⚙︎</button>
+<div class="gazette">
+<header class="masthead">
+  <div class="ears">
+    <span class="ear">Bières brassées<br>sur place</span>
+    <h1 class="title"><small>La</small>Gazette</h1>
+    <span class="ear right"><span>Démo<br>Ton.io Voice</span><button class="gear" id="openSettings" aria-label="Réglages">⚙︎</button></span>
   </div>
-  <nav class="tabs" role="tablist">
-    <button role="tab" data-tab="table" aria-selected="true">🍺 Commande à table</button>
-    <button role="tab" data-tab="resa" aria-selected="false">📞 Réservation</button>
-    <button role="tab" data-tab="cuisine" aria-selected="false">👨‍🍳 Cuisine & bar</button>
-    <button role="tab" data-tab="stats" aria-selected="false">📊 Résultats</button>
-  </nav>
+  <p class="sous-titre">des 3 Brasseurs de Valenciennes – Petite-Forêt</p>
+  <div class="dateline"><span id="dateline">Édition du jour</span><span>Assistant de salle &amp; de réservation</span><span id="numero">N° 1</span></div>
+  <div class="ticker" aria-hidden="true"><b>Dernière minute</b><div class="defil"><span>La bière de Noël est arrivée à la pompe · L'assistant de votre table prend la commande à la voix · Réservez vos tables de fin d'année par téléphone, même à minuit · Les tickets partent tout seuls en cuisine et au bar</span></div></div>
 </header>
+<nav class="tabs" role="tablist">
+  <button role="tab" data-tab="table" aria-selected="true">Commande à table</button>
+  <button role="tab" data-tab="resa" aria-selected="false">Réservation</button>
+  <button role="tab" data-tab="cuisine" aria-selected="false">Cuisine &amp; bar</button>
+  <button role="tab" data-tab="stats" aria-selected="false">Résultats</button>
+</nav>
 
 <main>
   <!-- COMMANDE À TABLE -->
   <section data-panel="table" class="grid duo">
     <div class="grid">
-      <div class="card voice">
+      <div class="card voice" data-rubrique="À la une">
         <div class="row" style="justify-content:space-between">
-          <div><h2>L'assistant de votre table</h2><p class="sub">Commandez à la voix, il conseille et envoie en cuisine.</p></div>
-          <div class="table-pick"><label for="tableSel" style="font-size:13px;color:#cfe0df">Table</label>
+          <div><h2>L'assistant de votre table</h2><p class="sub">Commandez à la voix : il conseille, accorde la bière et envoie en cuisine.</p></div>
+          <div class="table-pick"><label for="tableSel">Table</label>
             <select id="tableSel"></select></div>
         </div>
         <div class="voice-slot" data-mode="table"></div>
       </div>
-      <div class="card">
+      <div class="card" data-rubrique="Bon de commande">
         <h2>Votre commande</h2>
         <p class="sub" id="orderSub">Table 12</p>
         <ul class="order" id="order"></ul>
@@ -185,8 +230,8 @@ footer{max-width:1400px;margin:0 auto;padding:0 16px 30px;color:var(--mute);font
         </div>
         <div id="sentMsg" class="sent hidden"></div>
       </div>
-      <div class="card">
-        <h2>La carte</h2>
+      <div class="card" data-rubrique="La carte du jour">
+        <h2>À la carte</h2>
         <p class="sub">Touchez un plat pour l'ajouter à la main (sans la voix).</p>
         <div class="menu-cats" id="menuCats"></div>
         <div class="menu" id="menu"></div>
@@ -198,12 +243,12 @@ footer{max-width:1400px;margin:0 auto;padding:0 16px 30px;color:var(--mute);font
 
   <!-- RÉSERVATION -->
   <section data-panel="resa" class="grid duo hidden">
-    <div class="card voice phone">
-      <h2>📞 Appel entrant</h2>
+    <div class="card voice phone" data-rubrique="Au bout du fil">
+      <h2>Appel entrant</h2>
       <p class="sub">Le client appelle le restaurant : l'assistant décroche, vérifie les disponibilités et réserve.</p>
       <div class="voice-slot" data-mode="resa"></div>
     </div>
-    <div class="card">
+    <div class="card" data-rubrique="Carnet du jour">
       <h2>Cahier de réservations</h2>
       <p class="sub">Rempli automatiquement pendant l'appel.</p>
       <ul class="resa" id="resaList"></ul>
@@ -212,22 +257,22 @@ footer{max-width:1400px;margin:0 auto;padding:0 16px 30px;color:var(--mute);font
 
   <!-- CUISINE -->
   <section data-panel="cuisine" class="hidden">
-    <div class="card kds" id="kds">
+    <div class="card kds" id="kds" data-rubrique="En coulisses">
       <div class="row" style="justify-content:space-between">
         <div><h2>Écran cuisine & bar</h2><p class="sub">Les tickets arrivent dès que la commande est validée.</p></div>
         <span class="badge" id="kdsClock">--:--</span>
       </div>
       <div class="kds-cols">
-        <div><h3>🍳 Cuisine</h3><div class="tickets" id="tkCuisine"></div></div>
-        <div><h3>🍺 Bar</h3><div class="tickets" id="tkBar"></div></div>
+        <div><h3>Cuisine</h3><div class="tickets" id="tkCuisine"></div></div>
+        <div><h3>Bar</h3><div class="tickets" id="tkBar"></div></div>
       </div>
     </div>
   </section>
 
   <!-- RÉSULTATS -->
   <section data-panel="stats" class="hidden">
-    <div class="card">
-      <h2>Ce que l'assistant a produit pendant la démo</h2>
+    <div class="card" data-rubrique="Les chiffres du jour">
+      <h2>Ce que l'assistant a rapporté pendant la démo</h2>
       <p class="sub">Calculé en direct à partir des commandes, réservations et appels de cette démo.</p>
       <div class="kpis" id="kpis"></div>
       <div class="row" style="margin-top:14px"><button class="btn ghost" id="resetAll">Réinitialiser la démo</button></div>
@@ -235,6 +280,7 @@ footer{max-width:1400px;margin:0 auto;padding:0 16px 30px;color:var(--mute);font
   </section>
 </main>
 <footer>Démonstration privée réalisée par Ton.io (ton-io.com) pour le restaurant 3 Brasseurs de Valenciennes – Petite-Forêt. Assistant IA : il se présente toujours comme tel.</footer>
+</div>
 
 <template id="voiceTpl">
   <div class="mic-wrap">
@@ -639,6 +685,8 @@ $('#sSave').onclick=()=>{cfg.url=$('#sUrl').value.trim();cfg.pin=$('#sPin').valu
 (function(){const h=new URLSearchParams(location.hash.slice(1));if(h.get('url')){cfg.url=h.get('url');if(h.get('pin'))cfg.pin=h.get('pin');store.set('cfg',cfg);history.replaceState(null,'',location.pathname)}})();
 
 /* ================= Démarrage ================= */
+/* Manchette : date du jour et numéro d'édition */
+(function(){const d=new Date(),t=d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});$('#dateline').textContent=t.charAt(0).toUpperCase()+t.slice(1);$('#numero').textContent='N° '+(Math.floor((d-new Date(d.getFullYear(),0,0))/864e5))})();
 function renderAll(){renderOrder();renderMenu();renderKds();renderResas();renderStats()}
 document.querySelectorAll('.voice-slot').forEach(mountVoice);
 renderAll();showTab('table');
