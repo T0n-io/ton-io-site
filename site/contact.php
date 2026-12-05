@@ -101,7 +101,7 @@ $etapes = array(
     array('On vous montre', 'Ce que l\'agent ferait, concrètement, pour votre activité.'),
 );
 $pied = 'Vous recevez ce message parce que vous avez rempli le formulaire de contact sur ton-io.com. '
-      . 'Ton.io est le nom commercial d\'Antoine THOMAS, entrepreneur individuel (EI), SIREN 891 295 826, 3 rue de Pontchin, 62690 Agnières.';
+      . 'Ton.io est le nom commercial d\'Antoine THOMAS, entrepreneur individuel (EI), SIREN 891 295 826, 3 rue du Pontchin, 62690 Agnières.';
 
 $texte = ($prenom !== '' ? 'Bonjour ' . $prenom . ",\r\n\r\n" : "Bonjour,\r\n\r\n")
        . "Merci pour votre message : il est bien arrivé chez Ton.io, et c'est un humain qui le lit (promis).\r\n\r\n"
