@@ -18,12 +18,19 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Sécurité — ne jamais déployer un site vide
-        run: test -f site/index.html || { echo "::error::site/index.html absent : déploiement annulé (l'import a-t-il été mergé ?)"; exit 1; }
+        run: |
+          if [ ! -f site/index.html ]; then
+            echo "::error::site/index.html absent : déploiement annulé (l'import a-t-il été mergé ?)"
+            exit 1
+          fi
 
       - name: Préparer la connexion SSH
         run: |
           mkdir -p ~/.ssh
-          printf '%s\n' "${{ secrets.SSH_KEY }}" > ~/.ssh/deploy && chmod 600 ~/.ssh/deploy
+          # tr -d '\r' : la clé copiée depuis Windows contient des retours chariot qui la rendent illisible.
+          printf '%s\n' "${{ secrets.SSH_KEY }}" | tr -d '\r' > ~/.ssh/deploy && chmod 600 ~/.ssh/deploy
+          ssh-keygen -y -f ~/.ssh/deploy > /dev/null || { echo "::error::SSH_KEY illisible : recoller la clé privée complète (lignes BEGIN et END comprises)"; exit 1; }
+          echo "Empreinte de la clé utilisée : $(ssh-keygen -lf ~/.ssh/deploy | cut -d' ' -f2)"
           ssh-keyscan -p "${{ secrets.SSH_PORT }}" "${{ secrets.SSH_HOST }}" >> ~/.ssh/known_hosts 2>/dev/null
 
       - name: Envoyer le site
