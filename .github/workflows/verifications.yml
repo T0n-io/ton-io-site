@@ -13,7 +13,7 @@ jobs:
       - name: Aucun secret dans le dépôt
         run: |
           set +e
-          grep -rnIE "sk-(proj-)?[A-Za-z0-9_-]{20,}|BEGIN [A-Z ]*PRIVATE KEY|AC[0-9a-f]{32}|DB_PASSWORD" --exclude-dir=.git --exclude-dir=.github .
+          grep -rnIE 'sk-(proj-)?[A-Za-z0-9_-]{20,}|BEGIN [A-Z ]*PRIVATE KEY|AC[0-9a-f]{32}|DB_PASSWORD|\$(apr1|2[aby])\$' --exclude-dir=.git --exclude-dir=.github .  # \$apr1\$ / \$2y\$ : empreintes de mots de passe
           if [ $? -eq 0 ]; then echo "::error::Secret probable trouvé : à retirer avant merge"; exit 1; fi
           echo OK
       - name: Chaque page HTML a un <title> et une langue
@@ -33,5 +33,12 @@ jobs:
           err=0
           for f in $(find site -path '*demo*' -name '*.html' 2>/dev/null); do
             grep -qi 'noindex' "$f" || { echo "::error file=$f::page de démo sans noindex"; err=1; }
+          done
+          exit $err
+      - name: Les dossiers de démo sont protégés par mot de passe
+        run: |
+          err=0
+          for d in $(find site -mindepth 1 -maxdepth 1 -type d -name 'demo*'); do
+            grep -qs '^Require valid-user' "$d/.htaccess" || { echo "::error file=$d::dossier de démo sans mot de passe (.htaccess manquant)"; err=1; }
           done
           exit $err

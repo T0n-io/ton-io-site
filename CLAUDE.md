@@ -6,7 +6,7 @@ Antoine pilote souvent à la voix depuis son téléphone : reformule en une phra
 
 ## Ce que contient le repo
 - `site/` — **exactement** ce qui est en ligne dans `public_html` (index, mentions légales, robots.txt, sitemap.xml, .htaccess, images…).
-- `site/demo-resto/` — démo privée Ton.io Voice (restauration), `noindex`.
+- `site/demo-resto/` — démo privée Ton.io Voice (restauration), `noindex` et protégée par mot de passe (identifiant `demo`).
 - `n8n/` — exports des workflows n8n (sans aucun secret : la clé OpenAI vit uniquement dans le credential n8n).
 - `.deploy-exclude` — fichiers du serveur jamais envoyés, écrasés ni supprimés (.well-known, cgi-bin, logs, sauvegardes, secrets).
 
@@ -21,5 +21,7 @@ Antoine pilote souvent à la voix depuis son téléphone : reformule en une phra
 - L'e-mail n'apparaît pas sur la page d'accueil, seulement dans les mentions légales.
 - Aucun secret dans le repo (clés API, mots de passe, clé SSH) : ils vont dans les secrets GitHub, le credential n8n ou le coffre d'Antoine.
 - Rien de MC Groupe (Oméo, MBA, UJEO) : ni code, ni données, ni contenu.
-- Pages de démo client : `noindex`, jamais dans le sitemap.
+- Pages de démo client : dossier `site/demo-…/`, `noindex`, jamais dans le sitemap, et un `.htaccess` qui demande le mot de passe
+  (copier celui de `site/demo-resto/`). Le mot de passe est le secret GitHub `DEMO_MOT_DE_PASSE` ; le déploiement écrit son empreinte
+  dans `~/.ton-io/demos.htpasswd`, hors de `public_html`, donc jamais touché par le rsync.
 - Mémoire du projet : Cockpit Notion perso d'Antoine (section Ton.io) et QG « Ton.io Voice ».

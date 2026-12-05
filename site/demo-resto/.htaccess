@@ -1,0 +1,7 @@
+# Démo privée : identifiant + mot de passe demandés par le navigateur.
+# Le fichier des mots de passe vit HORS de public_html (jamais dans le dépôt) :
+# il est écrit à chaque déploiement à partir du secret GitHub DEMO_MOT_DE_PASSE.
+AuthType Basic
+AuthName "Demo privee Ton.io"
+AuthUserFile /home/vbxqztqr/.ton-io/demos.htpasswd
+Require valid-user
