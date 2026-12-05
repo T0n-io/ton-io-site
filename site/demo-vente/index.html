@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Ton.io Voice — démo en direct</title>
+<meta name="theme-color" content="#07263D">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:"Outfit";src:url(../assets/fonts/outfit.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Figtree";src:url(../assets/fonts/figtree.woff2) format("woff2");font-weight:300 900;font-display:swap}
+:root{color-scheme:light;--nuit:#0C3C60;--deep:#07263D;--abyss:#051A29;--bleu:#2F78AE;--feuille:#18906C;--vif:#2BB287;--clair:#4CC79E;--fink:#127456;--ink:#0C2A3F;--mute:#4B6272;--bg:#F5F8F6;--mousse:#D6EBE1;--line:#D3DED9;--marque:#18906C;--titre:"Outfit",system-ui,sans-serif;--texte:"Figtree",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{font:16px/1.5 var(--texte);color:var(--ink);background:var(--bg);-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+.wrap{max-width:1360px;margin:0 auto;padding:0 clamp(12px,3vw,32px) 40px}
+
+/* En-tête */
+.top{background:linear-gradient(135deg,var(--abyss),var(--deep) 45%,var(--nuit));color:#fff;padding:14px 0 26px;position:relative;overflow:hidden}
+.top::after{content:"";position:absolute;inset:auto -20% -60% 40%;height:120%;background:radial-gradient(closest-side,rgba(43,178,135,.28),transparent);pointer-events:none}
+.bar{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:10px;font:700 20px var(--titre);letter-spacing:-.01em}
+.brand img{width:34px;height:34px}
+.brand span b{color:var(--clair);font-weight:700}
+.pill{font:600 12px var(--texte);letter-spacing:.06em;text-transform:uppercase;border:1px solid rgba(255,255,255,.28);border-radius:99px;padding:5px 11px;color:#cfe7dd}
+.gear{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:10px;width:40px;height:40px;font-size:18px}
+.hero{margin-top:18px;max-width:880px;position:relative;z-index:1}
+.hero h1{margin:0;font:700 clamp(28px,4.4vw,50px)/1.05 var(--titre);letter-spacing:-.02em}
+.hero h1 em{font-style:normal;color:var(--clair)}
+.hero p{margin:10px 0 0;color:#c9dbe6;font-size:clamp(15px,1.6vw,18px);max-width:720px}
+
+/* Étapes */
+.steps{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:18px 0 0;padding:0;list-style:none;position:relative;z-index:1}
+.steps li{flex:none;display:flex;align-items:center;gap:8px;font:600 13px var(--texte);color:#9fb8c8;padding:7px 12px 7px 8px;border-radius:99px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);transition:.3s}
+.steps li i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.1);font-size:12px}
+.steps li.on{color:#fff;background:var(--feuille);border-color:var(--vif);box-shadow:0 6px 20px -8px var(--vif)}
+.steps li.done{color:#d9efe6}
+.steps li.done i{background:var(--vif);color:var(--deep)}
+
+/* Grille */
+main{display:grid;gap:18px;margin-top:-14px;position:relative;z-index:2}
+@media(min-width:1020px){main{grid-template-columns:minmax(360px,440px) 1fr;align-items:start}.col-voice{position:sticky;top:12px}}
+.col-panels{display:grid;gap:18px}
+@media(min-width:1280px){.col-panels{grid-template-columns:1fr 1fr}.span2{grid-column:1/-1}}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 18px 40px -28px rgba(7,38,61,.35)}
+.card h2{margin:0;font:700 19px/1.2 var(--titre);letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
+.card .sub{margin:3px 0 12px;color:var(--mute);font-size:14px}
+.tag{font:600 11px var(--texte);text-transform:uppercase;letter-spacing:.07em;color:var(--fink);background:var(--mousse);border-radius:99px;padding:3px 9px;margin-left:auto;white-space:nowrap}
+.tag.wait{color:var(--mute);background:#eef2f0}
+.empty{color:var(--mute);font-size:14px;padding:14px;border:1px dashed var(--line);border-radius:12px;text-align:center}
+.pop{animation:pop .45s cubic-bezier(.2,.9,.3,1.3)}
+@keyframes pop{from{transform:scale(.96);opacity:.2}to{transform:none;opacity:1}}
+
+/* Préparation */
+.prep{display:grid;gap:10px;grid-template-columns:1fr 1fr}
+.prep label{display:grid;gap:4px;font:600 12px var(--texte);color:var(--mute);text-transform:uppercase;letter-spacing:.05em}
+.prep label.full{grid-column:1/-1}
+.prep input{padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);text-transform:none;letter-spacing:0;font-size:16px;color:var(--ink)}
+.prep input:focus{outline:2px solid var(--vif);border-color:transparent}
+.btn{border:0;border-radius:12px;padding:11px 16px;font:600 15px var(--texte);background:var(--feuille);color:#fff}
+.btn.ghost{background:transparent;color:var(--nuit);border:1px solid var(--line)}
+.btn:disabled{opacity:.5}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+details.prepbox summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px}
+details.prepbox summary::-webkit-details-marker{display:none}
+details.prepbox summary::after{content:"＋";margin-left:auto;color:var(--mute)}
+details.prepbox[open] summary::after{content:"－"}
+
+/* Voix */
+.voice{background:linear-gradient(170deg,var(--deep),var(--abyss));color:#fff;border:0}
+.voice .sub{color:#9fb8c8}
+.voice h2{color:#fff}
+.mic-wrap{display:flex;flex-direction:column;align-items:center;gap:10px;padding:8px 0 6px}
+.mic{width:124px;height:124px;border-radius:50%;border:0;font-size:42px;color:#fff;background:radial-gradient(circle at 35% 30%,#7fe0bf 0,var(--vif) 34%,var(--feuille) 64%,var(--fink));box-shadow:0 18px 40px -14px var(--vif),inset 0 -6px 18px rgba(0,0,0,.25);transition:transform .15s}
+.mic:active{transform:scale(.96)}
+.mic.live{animation:pulse 1.8s infinite}
+.mic.busy{filter:saturate(.5) brightness(1.15)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(43,178,135,.55),0 18px 40px -14px var(--vif)}70%{box-shadow:0 0 0 26px rgba(43,178,135,0),0 18px 40px -14px var(--vif)}100%{box-shadow:0 0 0 0 rgba(43,178,135,0),0 18px 40px -14px var(--vif)}}
+.status{font:600 15px/1.3 var(--titre);min-height:1.4em;text-align:center}
+.modes{display:flex;border:1px solid rgba(255,255,255,.2);border-radius:99px;padding:3px}
+.modes button{border:0;background:transparent;color:#cfe0ea;padding:6px 14px;border-radius:99px;font:600 13px var(--texte)}
+.modes button[aria-pressed=true]{background:#fff;color:var(--deep)}
+.hint,.meter{font-size:13px;color:#8fb0c3;text-align:center}
+.chat{margin-top:10px;max-height:min(52vh,520px);min-height:180px;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:10px;background:rgba(255,255,255,.04);border-radius:14px;scroll-behavior:smooth}
+.bub{max-width:88%;padding:9px 12px;border-radius:14px;font-size:15px;line-height:1.4;animation:pop .3s ease}
+.bub .who{display:block;font:600 11px var(--texte);text-transform:uppercase;letter-spacing:.06em;opacity:.7;margin-bottom:2px}
+.bub.ia{background:var(--feuille);align-self:flex-start;border-bottom-left-radius:4px}
+.bub.ia.role{background:var(--marque);outline:2px dashed rgba(255,255,255,.45);outline-offset:2px}
+.bub.client{background:#fff;color:var(--ink);align-self:flex-end;border-bottom-right-radius:4px}
+.bub.sys{align-self:center;background:transparent;color:#8fb0c3;font-size:13px;padding:2px 6px}
+
+/* Fiche entreprise */
+.fiche{display:grid;gap:12px}
+.fiche-head{display:flex;gap:12px;align-items:center}
+.logo-box{width:64px;height:64px;border-radius:14px;background:var(--bg);border:1px solid var(--line);display:grid;place-items:center;overflow:hidden;flex:none;font:700 24px var(--titre);color:#fff}
+.logo-box img{max-width:100%;max-height:100%;object-fit:contain}
+.fiche-head b{display:block;font:700 18px/1.2 var(--titre)}
+.fiche-head small{color:var(--mute)}
+.swatches{display:flex;gap:6px}
+.swatches span{width:28px;height:28px;border-radius:8px;border:1px solid rgba(0,0,0,.08)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px}
+.kv dt{color:var(--mute)}
+.kv dd{margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{font-size:13px;background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:3px 10px}
+.scan{position:relative;overflow:hidden}
+.scan::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(43,178,135,.18) 50%,transparent 70%);animation:scan 1.1s linear infinite}
+@keyframes scan{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+
+/* Agenda */
+.agenda{display:grid;grid-template-columns:44px repeat(6,1fr);gap:3px;font-size:11.5px}
+.agenda .d{font:600 12px var(--texte);text-align:center;color:var(--mute);padding:4px 0}
+.agenda .d b{display:block;color:var(--ink);font-size:14px}
+.agenda .h{color:var(--mute);text-align:right;padding-right:4px;font-size:11px;line-height:26px}
+.slot{height:26px;border-radius:6px;padding:0 5px;line-height:26px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.slot.busy{background:color-mix(in srgb,var(--marque) 16%,#fff);color:color-mix(in srgb,var(--marque) 70%,#000);border-left:3px solid color-mix(in srgb,var(--marque) 60%,#fff)}
+.slot.free{background:repeating-linear-gradient(135deg,#fff,#fff 5px,#f1f5f3 5px,#f1f5f3 10px);border:1px dashed var(--line)}
+.slot.new{background:var(--marque);color:#fff;font-weight:700;animation:pop .6s cubic-bezier(.2,.9,.3,1.4);box-shadow:0 6px 16px -6px var(--marque)}
+.legend{display:flex;gap:14px;font-size:12.5px;color:var(--mute);margin-top:8px;flex-wrap:wrap}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:4px}
+
+/* Mail + SMS */
+.mail{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}
+.mail-head{font-size:12.5px;color:var(--mute);padding:10px 14px;border-bottom:1px solid var(--line);background:var(--bg)}
+.mail-head b{color:var(--ink)}
+.mail-body{padding:0}
+.mail-banner{background:var(--marque);color:#fff;padding:18px 18px 16px;display:flex;align-items:center;gap:12px}
+.mail-banner img{height:38px;max-width:120px;object-fit:contain;background:#fff;border-radius:8px;padding:4px}
+.mail-banner b{font:700 18px/1.2 var(--titre)}
+.mail-content{padding:16px 18px;font-size:14.5px}
+.mail-content h3{margin:0 0 8px;font:700 18px var(--titre)}
+.mail-rdv{border-left:4px solid var(--marque);background:color-mix(in srgb,var(--marque) 8%,#fff);padding:10px 12px;border-radius:8px;margin:10px 0}
+.mail-btn{display:inline-block;background:var(--marque);color:#fff;border-radius:10px;padding:9px 14px;font-weight:600;font-size:14px;text-decoration:none}
+.mail-foot{font-size:12px;color:var(--mute);padding:10px 18px 14px}
+.sms{margin-top:12px;display:flex;gap:10px;align-items:flex-start}
+.sms .ph{flex:none;width:34px;height:34px;border-radius:50%;background:var(--marque);display:grid;place-items:center;color:#fff;font-size:16px}
+.sms p{margin:0;background:#e9ecef;border-radius:16px 16px 16px 4px;padding:10px 12px;font-size:14px;max-width:420px}
+
+/* Proposition */
+.offre{display:grid;gap:10px}
+.prix{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.prix div{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px}
+.prix span{display:block;font-size:12.5px;color:var(--mute)}
+.prix b{font:700 28px/1.1 var(--titre);color:var(--nuit)}
+.prix s{color:var(--mute);font-size:15px;margin-right:6px}
+.cond{margin:0;padding-left:18px;font-size:14px}
+.gain{background:linear-gradient(135deg,var(--deep),var(--nuit));color:#fff;border-radius:14px;padding:14px}
+.gain b{font:700 26px var(--titre);color:var(--clair)}
+.gain small{display:block;color:#9fb8c8;font-size:12px;margin-top:4px}
+.accord{border:2px solid var(--vif);background:var(--mousse);border-radius:14px;padding:12px 14px}
+.accord b{color:var(--fink)}
+.check{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:14px}
+.check li{padding-left:22px;position:relative}
+.check li::before{content:"○";color:var(--mute);position:absolute;left:2px}
+.check li.ok::before{content:"●";color:var(--vif)}
+.check li span{color:var(--mute)}
+
+/* Réglages */
+dialog{border:0;border-radius:18px;padding:0;max-width:min(560px,94vw);width:100%;box-shadow:0 30px 60px -20px #000}
+dialog::backdrop{background:rgba(5,26,41,.6)}
+.dlg{padding:20px;max-height:86vh;overflow:auto}
+.dlg h3{margin:0 0 6px;font:700 22px var(--titre)}
+.dlg h4{margin:16px 0 0;font:700 15px var(--titre)}
+.dlg p{font-size:13.5px;color:var(--mute);margin:6px 0}
+.dlg label{display:grid;gap:4px;margin:10px 0;font:600 12px var(--texte);text-transform:uppercase;letter-spacing:.05em;color:var(--mute)}
+.dlg input,.dlg select{padding:9px 10px;border:1px solid var(--line);border-radius:10px;text-transform:none;letter-spacing:0;color:var(--ink);font-size:15px}
+.dlg .duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.log{font:12px/1.4 ui-monospace,monospace;background:var(--abyss);color:#cde;max-height:180px;overflow:auto;padding:8px;white-space:pre-wrap;border-radius:8px}
+footer{margin-top:24px;color:var(--mute);font-size:12.5px;text-align:center}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="bar">
+      <div class="brand"><img src="../assets/logo-t.svg" alt=""><span>Ton.io <b>Voice</b></span></div>
+      <div class="row"><span class="pill">Démo en direct</span><button class="gear" id="openSettings" aria-label="Réglages">⚙︎</button></div>
+    </div>
+    <div class="hero">
+      <h1>Vous ne regardez pas une démo.<br><em>Vous parlez au produit.</em></h1>
+      <p>L'assistant vocal vous explique ce qu'il sait faire, puis devient l'assistant de votre entreprise, en direct, à partir de votre site.</p>
+    </div>
+    <ol class="steps" id="steps">
+      <li data-p="presentation"><i>1</i>Présentation</li>
+      <li data-p="decouverte"><i>2</i>Vos appels</li>
+      <li data-p="jeu_de_role"><i>3</i>Votre assistant, en direct</li>
+      <li data-p="bilan"><i>4</i>Ce qu'il a fait</li>
+      <li data-p="proposition"><i>5</i>Proposition</li>
+      <li data-p="accord"><i>6</i>Démarrage</li>
+    </ol>
+  </div>
+</header>
+
+<div class="wrap">
+<main>
+  <div class="col-voice grid" style="display:grid;gap:18px">
+    <section class="card voice" aria-label="Assistant vocal">
+      <h2>L'assistant Ton.io</h2>
+      <p class="sub">Touchez le micro et parlez normalement.</p>
+      <div class="mic-wrap">
+        <div class="modes"><button data-m="live" aria-pressed="true">Conversation</button><button data-m="guide" aria-pressed="false">Démo guidée</button></div>
+        <button class="mic" id="mic" aria-label="Démarrer la conversation">🎙️</button>
+        <div class="status" id="status">Prêt</div>
+        <div class="hint" id="hint"></div>
+        <div class="meter" id="meter"></div>
+      </div>
+      <div class="chat" id="chat" aria-live="polite"></div>
+    </section>
+
+    <details class="card prepbox" id="prepBox">
+      <summary><h2>Préparer l'appel</h2><span class="tag wait" id="prepTag">facultatif</span></summary>
+      <p class="sub">Si la personne a laissé ses coordonnées, l'assistant l'appelle par son nom et connaît déjà son site.</p>
+      <div class="prep">
+        <label>Prénom et nom<input id="pNom" autocomplete="off" placeholder="Jean Dupont"></label>
+        <label>Entreprise<input id="pEnt" autocomplete="off" placeholder="Auto-école…"></label>
+        <label class="full">Site web<input id="pSite" autocomplete="off" inputmode="url" placeholder="www.exemple.fr"></label>
+        <label>Téléphone<input id="pTel" autocomplete="off" inputmode="tel"></label>
+        <label>E-mail<input id="pMail" autocomplete="off" inputmode="email"></label>
+      </div>
+      <div class="row" style="margin-top:12px"><button class="btn" id="prepBtn">Lire le site</button><button class="btn ghost" id="prepClear">Effacer</button><span class="hint" id="prepMsg" style="color:var(--mute)"></span></div>
+    </details>
+  </div>
+
+  <div class="col-panels">
+    <section class="card" id="ficheCard">
+      <h2>Votre entreprise <span class="tag wait" id="ficheTag">en attente</span></h2>
+      <p class="sub">Ce que l'assistant a appris en lisant votre site.</p>
+      <div id="fiche"><div class="empty">Donnez l'adresse de votre site à l'assistant : il le lit pendant que vous parlez.</div></div>
+    </section>
+
+    <section class="card">
+      <h2>Agenda <span id="agTitle"></span> <span class="tag wait" id="agTag">simulé</span></h2>
+      <p class="sub">Un planning bien rempli, pour voir l'assistant trouver le bon créneau.</p>
+      <div id="agenda"></div>
+      <div class="legend"><span><i style="background:color-mix(in srgb,var(--marque) 20%,#fff)"></i>Occupé</span><span><i style="background:#f1f5f3;border:1px dashed var(--line)"></i>Libre</span><span><i style="background:var(--marque)"></i>Réservé pendant l'appel</span></div>
+    </section>
+
+    <section class="card span2">
+      <h2>Ce que reçoit votre client <span class="tag wait" id="mailTag">en attente</span></h2>
+      <p class="sub">Le mail et le SMS de confirmation, aux couleurs de votre entreprise.</p>
+      <div id="mailBox"><div class="empty">Dès qu'un rendez-vous est pris pendant le jeu de rôle, la confirmation s'affiche ici.</div></div>
+    </section>
+
+    <section class="card" id="offreCard">
+      <h2>Proposition <span class="tag wait" id="offreTag">en attente</span></h2>
+      <p class="sub">Construite avec vous, à partir de vos propres chiffres.</p>
+      <div id="gainBox"></div>
+      <div id="offre"><div class="empty">La proposition apparaît ici quand vous en parlez avec l'assistant.</div></div>
+    </section>
+
+    <section class="card">
+      <h2>Démarrage <span class="tag wait" id="dossierTag">à compléter</span></h2>
+      <p class="sub">Ce qu'il faut pour mettre votre assistant en service.</p>
+      <ul class="check" id="dossier"></ul>
+      <div id="accordBox" style="margin-top:12px"></div>
+    </section>
+  </div>
+</main>
+<footer>Démo Ton.io Voice. Agenda, rendez-vous et envois sont simulés dans cette page : rien n'est envoyé à vos clients.</footer>
+</div>
+
+<dialog id="settings"><div class="dlg">
+  <h3>Réglages de la démo</h3>
+  <p>Rien n'est obligatoire : la démo est déjà branchée. La clé OpenAI reste sur le serveur n8n, jamais dans cette page.</p>
+  <h4>Tarifs (jamais affichés au prospect)</h4>
+  <p>L'assistant ouvre au prix d'annonce et ne descend jamais sous le plancher. Chaque concession doit être échangée contre une contrepartie.</p>
+  <div class="duo">
+    <label>Mise en place, annonce (€)<input id="sAncreMes" type="number" min="0" step="10"></label>
+    <label>Abonnement, annonce (€/mois)<input id="sAncreMois" type="number" min="0" step="10"></label>
+    <label>Mise en place, plancher (€)<input id="sPlancherMes" type="number" min="0" step="10"></label>
+    <label>Abonnement, plancher (€/mois)<input id="sPlancherMois" type="number" min="0" step="10"></label>
+  </div>
+  <label>Engagement de référence (mois)<input id="sEngagement" type="number" min="1" max="36"></label>
+  <h4>Technique</h4>
+  <label>Webhook de session<input id="sUrl" autocomplete="off"></label>
+  <label>Webhook de lecture de site<input id="sUrlSite" autocomplete="off"></label>
+  <label>Code de la démo (PIN)<input id="sPin" type="password" autocomplete="off"></label>
+  <div class="duo">
+    <label>Modèle de réflexion<input id="sBackend" placeholder="gpt-6-luna"></label>
+    <label>Voix<select id="sVoice"></select></label>
+  </div>
+  <label>Durée max d'un appel (minutes)<input id="sMax" type="number" min="1" max="20"></label>
+  <details><summary style="cursor:pointer;font-size:13px;color:var(--mute)">Journal technique</summary><div class="log" id="log"></div></details>
+  <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn ghost" id="sReset">Réglages d'origine</button><button class="btn ghost" id="sClose">Fermer</button><button class="btn" id="sSave">Enregistrer</button></div>
+</div></dialog>
+
+<!-- Écrit par le déploiement sur le serveur (jamais dans le dépôt) : code PIN de la démo -->
+<script src="config.js"></script>
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur=n=>(+n||0).toLocaleString('fr-FR',{style:'currency',currency:'EUR',maximumFractionDigits:0});
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const VOICES=['marin','cedar','coral','sage','shimmer','alloy','ash','ballad','verse','vesper','willow','quartz','tempo'];
+
+/* ================= Stockage local (jamais bloquant) ================= */
+const store={get(k,d){try{const v=localStorage.getItem('tonio_vente_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('tonio_vente_'+k,JSON.stringify(v))}catch(e){}}};
+
+/* ================= Réglages ================= */
+const N8N='https://n8n.srv2242583.hstgr.cloud/webhook/';
+const DEFAUTS=Object.assign({url:N8N+'demo-vente-session',urlSite:N8N+'demo-vente-site',pin:'',backend:'gpt-6-luna',voice:'marin',max:12,
+  ancreMes:1490,ancreMois:590,plancherMes:0,plancherMois:290,engagement:12},window.DEMO_CONFIG||{});
+const cfg=Object.assign({},DEFAUTS,Object.fromEntries(Object.entries(store.get('cfg',{})).filter(([k,v])=>v!==''&&v!=null)));
+const log=(...a)=>{const el=$('#log');if(el){el.textContent+=new Date().toLocaleTimeString('fr-FR')+' '+a.map(x=>typeof x==='string'?x:JSON.stringify(x)).join(' ')+'\n';el.scrollTop=1e9}console.log(...a)};
+
+/* ================= État de la démo ================= */
+const S={phase:'presentation',profil:null,metier:'',rdv:null,offre:null,gain:null,besoins:{},accord:null,agenda:null,role:false};
+const prospect=()=>({nom:$('#pNom').value.trim(),entreprise:$('#pEnt').value.trim(),site:$('#pSite').value.trim(),telephone:$('#pTel').value.trim(),email:$('#pMail').value.trim()});
+
+/* ================= Étapes ================= */
+const PHASES=['presentation','decouverte','jeu_de_role','bilan','proposition','accord'];
+function setPhase(p){
+  if(!PHASES.includes(p))return {ok:false,erreur:'étape inconnue'};
+  S.phase=p;S.role=p==='jeu_de_role';const i=PHASES.indexOf(p);
+  const ol=$('#steps');document.querySelectorAll('#steps li').forEach((li,k)=>{li.classList.toggle('on',k===i);li.classList.toggle('done',k<i);if(k===i&&ol.scrollWidth>ol.clientWidth)ol.scrollTo({left:Math.max(0,li.offsetLeft-ol.clientWidth/2+li.offsetWidth/2),behavior:'smooth'})});
+  return {ok:true,etape:p};
+}
+
+/* ================= Couleurs ================= */
+const PRESETS_WP=new Set(['#abb8c3','#f78da7','#cf2e2e','#ff6900','#fcb900','#7bdcb5','#00d084','#8ed1fc','#0693e3','#9b51e0','#32373c']);
+function couleurMarque(c){
+  const ok=(c||[]).filter(x=>/^#[0-9a-f]{6}$/i.test(x)&&!PRESETS_WP.has(x.toLowerCase()));
+  return ok[0]||'#18906C';
+}
+function appliquerMarque(hex){document.documentElement.style.setProperty('--marque',/^#[0-9a-f]{6}$/i.test(hex)?hex:'#18906C')}
+const urlSure=u=>/^https?:\/\//i.test(u||'')?u:'';
+
+/* ================= Métiers : modèles de planning ================= */
+const METIERS={
+  auto_ecole:{nom:'Auto-école',motif:'Leçon de conduite',occupe:['Leçon — Lucas M.','Leçon — Inès B.','Évaluation — Tom R.','Leçon — Sarah K.','Code — groupe','Examen blanc — Léa P.','Leçon — Yanis D.','Leçon — Chloé V.'],rdv:'Évaluation de départ',duree:60,heures:[8,9,10,11,13,14,15,16,17,18]},
+  restaurant:{nom:'Restaurant',motif:'Réservation',occupe:['Table 4 — Martin','Table 2 — Durand','Table 8 — Petit','Groupe 10 pers.','Table 6 — Leroy','Table 3 — Moreau'],rdv:'Réservation',duree:30,heures:[12,12.5,13,13.5,19,19.5,20,20.5,21]},
+  immobilier:{nom:'Agence immobilière',motif:'Rendez-vous',occupe:['Visite — T3 centre','Estimation — maison','Visite — studio','Signature compromis','Estimation — appartement','Visite — maison 5p.'],rdv:'Estimation gratuite',duree:60,heures:[9,10,11,14,15,16,17,18]},
+  sante_beaute:{nom:'Cabinet',motif:'Rendez-vous',occupe:['RDV — Mme Roux','RDV — M. Blanc','RDV — Mme Faure','RDV — M. Girard','RDV — Mme Lambert','RDV — M. Bonnet'],rdv:'Premier rendez-vous',duree:30,heures:[9,9.5,10,10.5,11,14,14.5,15,15.5,16,17]},
+  artisan:{nom:'Artisan',motif:'Devis à domicile',occupe:['Chantier — Lens','Devis — Arras','Dépannage — Douai','Chantier — Béthune','Devis — Liévin','SAV — Hénin'],rdv:'Visite pour devis',duree:60,heures:[8,9,10,11,14,15,16,17]},
+  garage:{nom:'Garage',motif:'Rendez-vous atelier',occupe:['Révision — Clio','Pneus — 308','Diagnostic — Golf','Freins — C3','Vidange — Captur','Carrosserie — Polo'],rdv:'Rendez-vous atelier',duree:60,heures:[8,9,10,11,14,15,16,17]},
+  general:{nom:'Entreprise',motif:'Rendez-vous',occupe:['RDV client','Rendez-vous — devis','Réunion équipe','RDV — suivi','Appel client','RDV — présentation'],rdv:'Rendez-vous découverte',duree:60,heures:[9,10,11,14,15,16,17]}
+};
+function devinerMetier(p){
+  const t=((p.type_schema||'')+' '+(p.titre||'')+' '+(p.description||'')+' '+(p.titres||[]).join(' ')).toLowerCase();
+  if(/drivingschool|auto-?[ée]cole|permis|conduite/.test(t))return 'auto_ecole';
+  if(/restaurant|brasserie|pizzeria|menu|réserv(er|ation) (une )?table|foodestablishment/.test(t))return 'restaurant';
+  if(/immobili|realestate|agence|estimation|vente maison|location appartement/.test(t))return 'immobilier';
+  if(/garage|autorepair|carrosserie|pneu|vidange|mécanique/.test(t))return 'garage';
+  if(/dentist|médec|kiné|ostéo|cabinet|salon|coiff|esthéti|beauté|spa|massage|physician|beauty|hair/.test(t))return 'sante_beaute';
+  if(/plomb|électric|chauffag|couvreur|menuis|maçon|artisan|pompe à chaleur|rénovation|travaux|plumber|electrician|roofing|hvac/.test(t))return 'artisan';
+  return 'general';
+}
+
+/* ================= Agenda simulé (rempli à ~85 %) ================= */
+const JOURS=['dim.','lun.','mar.','mer.','jeu.','ven.','sam.'];
+const JOURS_L=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const hTxt=h=>`${Math.floor(h)}h${h%1?'30':''}`;
+const hIso=h=>`${String(Math.floor(h)).padStart(2,'0')}:${h%1?'30':'00'}`;
+function construireAgenda(metier){
+  const M=METIERS[metier]||METIERS.general;const jours=[];const d=new Date();d.setHours(12,0,0,0);
+  while(jours.length<6){d.setDate(d.getDate()+1);if(d.getDay()!==0)jours.push(new Date(d))}
+  let seed=7;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
+  const cases={};
+  jours.forEach((j,ji)=>M.heures.forEach((h,hi)=>{const libre=rnd()<0.13||(ji===2&&hi===M.heures.length-2)||(ji===4&&hi===1);cases[iso(j)+'|'+h]=libre?null:M.occupe[Math.floor(rnd()*M.occupe.length)]}));
+  S.agenda={metier,jours,heures:M.heures,cases};renderAgenda();
+}
+function renderAgenda(){
+  const A=S.agenda,box=$('#agenda');if(!A){box.innerHTML='';return}
+  const M=METIERS[A.metier]||METIERS.general;$('#agTitle').textContent='· '+M.nom.toLowerCase();
+  let h='<div class="agenda"><div></div>'+A.jours.map(j=>`<div class="d">${JOURS[j.getDay()]}<b>${j.getDate()}</b></div>`).join('');
+  A.heures.forEach(hr=>{h+=`<div class="h">${hTxt(hr)}</div>`;A.jours.forEach(j=>{const k=iso(j)+'|'+hr,v=A.cases[k];
+    if(v&&v.nouveau)h+=`<div class="slot new" title="${esc(v.txt)}">${esc(v.court)}</div>`;
+    else h+=v?`<div class="slot busy" title="${esc(v)}">${esc(v.split(' — ')[0])}</div>`:'<div class="slot free"></div>'})});
+  box.innerHTML=h+'</div>';
+}
+function creneauxLibres(dateFiltre){
+  const A=S.agenda;if(!A)return [];const out=[];
+  A.jours.forEach(j=>{const k0=iso(j);if(dateFiltre&&dateFiltre!==k0)return;A.heures.forEach(h=>{if(!A.cases[k0+'|'+h])out.push({date:k0,jour:JOURS_L[j.getDay()]+' '+j.getDate(),heure:hIso(h)})})});
+  return out;
+}
+
+/* ================= Rendu : fiche entreprise ================= */
+function renderFiche(p,enCours){
+  const box=$('#fiche'),tag=$('#ficheTag');
+  if(enCours){box.innerHTML=`<div class="empty scan">Lecture de ${esc(enCours)}…</div>`;tag.textContent='lecture…';tag.className='tag wait';return}
+  if(!p){box.innerHTML='<div class="empty">Donnez l\'adresse de votre site à l\'assistant : il le lit pendant que vous parlez.</div>';tag.textContent='en attente';tag.className='tag wait';return}
+  const coul=(p.couleurs||[]).filter(x=>/^#[0-9a-f]{6}$/i.test(x)&&!PRESETS_WP.has(x.toLowerCase())).slice(0,4);
+  const services=(p.titres||[]).filter(t=>t.length<60).slice(0,8);
+  box.innerHTML=`<div class="fiche pop">
+    <div class="fiche-head"><div class="logo-box" id="ficheLogo" style="background:${esc(couleurMarque(p.couleurs))}">${esc((p.nom||'?').trim().charAt(0).toUpperCase())}</div><div><b>${esc(p.nom||p.domaine)}</b><small>${esc(p.domaine||'')}${p.metier?' · '+esc((METIERS[p.metier]||{}).nom||''):''}</small></div></div>
+    ${p.description?`<div style="font-size:14px">${esc(p.description)}</div>`:''}
+    ${coul.length?`<div class="row"><span style="font-size:13px;color:var(--mute)">Couleurs</span><div class="swatches">${coul.map(c=>`<span style="background:${c}" title="${c}"></span>`).join('')}</div></div>`:''}
+    <dl class="kv">${p.telephone?`<dt>Téléphone</dt><dd>${esc(p.telephone)}</dd>`:''}${p.adresse?`<dt>Adresse</dt><dd>${esc(p.adresse)}</dd>`:''}${p.gamme_prix?`<dt>Prix affichés</dt><dd>${esc(p.gamme_prix)}</dd>`:''}${p.horaires?`<dt>Horaires</dt><dd>${esc([].concat(p.horaires).join(', '))}</dd>`:''}</dl>
+    ${services.length?`<div class="chips">${services.map(s=>`<span>${esc(s)}</span>`).join('')}</div>`:''}
+  </div>`;
+  const lg=urlSure(p.logo);if(lg){const img=new Image();img.alt='';img.onload=()=>{const b=$('#ficheLogo');if(b){b.textContent='';b.style.background='#fff';b.appendChild(img)}};img.src=lg}
+  tag.textContent=p.exemple?'exemple':'lu sur le site';tag.className='tag';
+}
+
+/* ================= Rendu : mail + SMS ================= */
+function renderMail(){
+  const r=S.rdv,p=S.profil||{},box=$('#mailBox'),tag=$('#mailTag');
+  if(!r){box.innerHTML='<div class="empty">Dès qu\'un rendez-vous est pris pendant le jeu de rôle, la confirmation s\'affiche ici.</div>';tag.textContent='en attente';tag.className='tag wait';return}
+  const nom=p.nom||'Votre entreprise',lg=urlSure(p.logo);
+  const dom=(p.domaine||'votre-entreprise.fr').replace(/[^a-z0-9.-]/gi,'');
+  box.innerHTML=`<div class="pop" style="display:grid;gap:12px">
+   <div class="mail"><div class="mail-head">De : <b>${esc(nom)}</b> &lt;rendez-vous@${esc(dom)}&gt;<br>À : ${esc(r.client_nom)}${r.email?' &lt;'+esc(r.email)+'&gt;':''}<br>Objet : <b>Votre rendez-vous est confirmé — ${esc(r.jour)} à ${esc(r.heureTxt)}</b></div>
+   <div class="mail-body"><div class="mail-banner">${lg?`<img id="mailLogo" alt="">`:''}<b>${esc(nom)}</b></div>
+   <div class="mail-content"><h3>Bonjour ${esc((r.client_nom||'').split(' ')[0])},</h3>Merci pour votre appel. Votre rendez-vous est bien enregistré :
+   <div class="mail-rdv"><b>${esc(r.motif)}</b><br>${esc(r.jour)} à ${esc(r.heureTxt)}${p.adresse?'<br>'+esc(p.adresse):''}${r.remarque?'<br><i>'+esc(r.remarque)+'</i>':''}</div>
+   Un empêchement ? Répondez simplement à ce mail ou rappelez-nous${p.telephone?' au '+esc(p.telephone):''}.<br><br><span class="mail-btn">Ajouter à mon agenda</span></div>
+   <div class="mail-foot">Rendez-vous pris par l'assistant vocal IA de ${esc(nom)}, 24 h/24.</div></div></div>
+   <div class="sms"><div class="ph">✉︎</div><p><b>${esc(nom.slice(0,30))}</b> : RDV confirmé ${esc(r.jour)} à ${esc(r.heureTxt)} (${esc(r.motif.toLowerCase())}). Pour modifier, répondez à ce SMS.</p></div>
+  </div>`;
+  if(lg){const im=$('#mailLogo');im.onerror=()=>im.remove();im.src=lg}
+  tag.textContent='envoyé (simulé)';tag.className='tag';
+}
+
+/* ================= Rendu : proposition, gain, dossier ================= */
+function renderGain(){
+  const g=S.gain,box=$('#gainBox');if(!g){box.innerHTML='';return}
+  box.innerHTML=`<div class="gain pop" style="margin-bottom:12px">Ventes en jeu chaque mois avec vos chiffres<br><b>${eur(g.ventes_mois)}</b> <span style="color:#cfe0ea">soit ${eur(g.ventes_an)} par an</span><small>${g.demandes_perdues} demandes par mois rappelées trop tard ou jamais × ${g.taux}% de conversion × ${eur(g.valeur)}. Estimation à partir de vos chiffres, pas une promesse.</small></div>`;
+}
+function renderOffre(){
+  const o=S.offre,box=$('#offre'),tag=$('#offreTag');
+  if(!o){box.innerHTML='<div class="empty">La proposition apparaît ici quand vous en parlez avec l\'assistant.</div>';tag.textContent='en attente';tag.className='tag wait';return}
+  const barreMes=o.mise_en_place<cfg.ancreMes,barreMois=o.mensuel<cfg.ancreMois;
+  box.innerHTML=`<div class="offre pop"><div class="prix">
+    <div><span>Mise en place</span><b>${barreMes?`<s>${eur(cfg.ancreMes)}</s>`:''}${o.mise_en_place?eur(o.mise_en_place):'Offerte'}</b></div>
+    <div><span>Abonnement</span><b>${barreMois?`<s>${eur(cfg.ancreMois)}</s>`:''}${eur(o.mensuel)}</b><span>par mois, HT</span></div></div>
+    <ul class="cond"><li>Engagement ${o.engagement_mois} mois</li>${(o.contreparties||[]).map(c=>`<li>${esc(c)}</li>`).join('')}<li>Assistant briefé sur votre entreprise, agenda branché, confirmations par mail et SMS</li></ul></div>`;
+  tag.textContent=S.accord?'accord de principe':'en discussion';tag.className='tag';
+}
+const DOSSIER=[['contact','Coordonnées du décideur'],['horaires','Horaires et jours d\'ouverture'],['services','Offres, prix et réponses habituelles'],['agenda','Agenda utilisé (Google, Outlook, logiciel métier…)'],['outils','CRM ou logiciel de suivi'],['volume','Nombre de demandes par mois'],['numero','Numéro sur lequel l\'assistant répond']];
+function renderDossier(){
+  const b=S.besoins;$('#dossier').innerHTML=DOSSIER.map(([k,l])=>`<li class="${b[k]?'ok':''}">${esc(l)}${b[k]?` <span>· ${esc(b[k])}</span>`:''}</li>`).join('');
+  const n=DOSSIER.filter(([k])=>b[k]).length,tag=$('#dossierTag');tag.textContent=n+' / '+DOSSIER.length;tag.className=n?'tag':'tag wait';
+  const a=S.accord;$('#accordBox').innerHTML=a?`<div class="accord pop"><b>Accord de principe enregistré</b><br>${esc(a.nom)}${a.entreprise?' · '+esc(a.entreprise):''}<br>${eur(a.mise_en_place)} de mise en place + ${eur(a.mensuel)}/mois, ${a.engagement_mois} mois.<br><span style="font-size:13px;color:var(--mute)">Prochaine étape : ${esc(a.prochaine_etape||'proposition écrite et lien de démarrage, après validation par Antoine')}</span></div>`:'';
+}
+function renderAll(){renderFiche(S.profil);renderAgenda();renderMail();renderGain();renderOffre();renderDossier()}
+
+/* ================= Outils de l'assistant ================= */
+function resumeProfil(p){
+  if(!p)return null;
+  return {nom:p.nom,site:p.domaine,metier:(METIERS[p.metier]||{}).nom,description:p.description,telephone:p.telephone,adresse:p.adresse,horaires:p.horaires,prix_affiches:p.gamme_prix,
+    rubriques_du_site:(p.titres||[]).slice(0,20),menu:(p.menu||[]).slice(0,15),extrait_du_site:(p.texte||'').slice(0,3500),exemple:!!p.exemple};
+}
+async function analyserSite(url){
+  url=String(url||'').trim();if(!url)return {ok:false,erreur:'adresse vide'};
+  if(!cfg.urlSite||!cfg.pin)return {ok:false,erreur:'lecture de site non configurée'};
+  renderFiche(null,url);
+  try{
+    const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),20000);
+    const res=await fetch(cfg.urlSite,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({pin:cfg.pin,url}),signal:ctl.signal});clearTimeout(t);
+    const p=await res.json();log('site',res.status,p&&p.nom);
+    if(!res.ok||!p||!p.ok){renderFiche(S.profil);return {ok:false,erreur:(p&&p.erreur)||'site illisible',conseil:'demande au prospect son métier et deux ou trois infos, puis utilise definir_entreprise'}}
+    p.metier=devinerMetier(p);S.profil=p;S.metier=p.metier;appliquerMarque(couleurMarque(p.couleurs));
+    renderFiche(p);construireAgenda(p.metier);
+    return {ok:true,profil:resumeProfil(p)};
+  }catch(e){log('site erreur',String(e));renderFiche(S.profil);return {ok:false,erreur:'le site n\'a pas répondu à temps',conseil:'demande au prospect son métier et deux ou trois infos, puis utilise definir_entreprise'}}
+}
+function definirEntreprise(a){
+  const metier=METIERS[a.metier]?a.metier:'general';
+  const p=Object.assign({},S.profil||{},{nom:a.nom||(S.profil&&S.profil.nom)||'Votre entreprise',metier,description:a.description||(S.profil&&S.profil.description)||'',adresse:a.ville||(S.profil&&S.profil.adresse)||'',titres:(a.services||[]).length?a.services:((S.profil&&S.profil.titres)||[])});
+  S.profil=p;S.metier=metier;if(!p.couleurs)appliquerMarque('#18906C');renderFiche(p);construireAgenda(metier);
+  return {ok:true,profil:resumeProfil(p)};
+}
+function voirAgenda(a){
+  if(!S.agenda)construireAgenda(S.metier||'general');
+  const libres=creneauxLibres(a&&a.date);const M=METIERS[S.agenda.metier];
+  return {ok:true,type_de_rendez_vous:M.rdv,duree_minutes:M.duree,creneaux_libres:libres.slice(0,8),remarque:libres.length?'agenda chargé : peu de créneaux, propose-en deux au client':'aucun créneau libre ce jour-là, propose un autre jour'};
+}
+function reserverCreneau(a){
+  if(!S.agenda)construireAgenda(S.metier||'general');
+  const h=parseFloat(String(a.heure||'').replace(':30','.5').replace(':00',''));const k=a.date+'|'+h;
+  if(!(k in S.agenda.cases))return {ok:false,erreur:'créneau inconnu : utilise un créneau renvoyé par voir_agenda',creneaux_libres:creneauxLibres().slice(0,4)};
+  if(S.agenda.cases[k])return {ok:false,erreur:'créneau déjà pris',creneaux_libres:creneauxLibres(a.date).slice(0,3)};
+  const M=METIERS[S.agenda.metier];const d=new Date(a.date+'T12:00:00');
+  const r={client_nom:a.client_nom||'Client',telephone:a.telephone||'',email:a.email||'',motif:a.motif||M.rdv,remarque:a.remarque||'',date:a.date,heure:hIso(h),heureTxt:hTxt(h),jour:JOURS_L[d.getDay()]+' '+d.getDate()+' '+d.toLocaleDateString('fr-FR',{month:'long'})};
+  S.agenda.cases[k]={nouveau:true,txt:r.motif+' — '+r.client_nom,court:r.client_nom.split(' ')[0]};S.rdv=r;renderAgenda();renderMail();
+  return {ok:true,resume:`${r.motif} pour ${r.client_nom}, ${r.jour} à ${r.heureTxt}`,confirmation:'mail et SMS de confirmation envoyés au client (affichés à l\'écran du prospect)'};
+}
+function calculerGain(a){
+  const dem=Math.max(0,+a.demandes_par_mois||0),part=Math.min(100,Math.max(0,+a.part_perdue_pct||30)),taux=Math.min(100,Math.max(0,+a.taux_conversion_pct||30)),val=Math.max(0,+a.valeur_client||0);
+  const perdues=Math.round(dem*part/100),ventes=Math.round(perdues*taux/100*val);
+  S.gain={demandes_perdues:perdues,taux,valeur:val,ventes_mois:ventes,ventes_an:ventes*12};renderGain();
+  return {ok:true,demandes_rappelees_trop_tard_par_mois:perdues,ventes_en_jeu_par_mois:ventes,par_an:ventes*12,rappel:'estimation à partir des chiffres du prospect, à présenter comme telle'};
+}
+function verifierPrix(mes,mois){
+  const probl=[];if(mois<cfg.plancherMois)probl.push(`abonnement trop bas : au moins ${cfg.plancherMois} € par mois`);if(mes<cfg.plancherMes)probl.push(`mise en place trop basse : au moins ${cfg.plancherMes} €`);return probl;
+}
+function proposerOffre(a){
+  const mes=Math.round(+a.mise_en_place),mois=Math.round(+a.mensuel),eng=Math.round(+a.engagement_mois||cfg.engagement);
+  if(!(mes>=0)||!(mois>0))return {ok:false,erreur:'montants invalides'};
+  const p=verifierPrix(mes,mois);if(p.length)return {ok:false,refuse:true,raison:p.join(' ; '),consigne:'ne descends pas plus bas : défends la valeur ou demande une contrepartie'};
+  const remise=(cfg.ancreMois-mois)/cfg.ancreMois;
+  if(remise>0.15&&!(a.contreparties||[]).length)return {ok:false,refuse:true,raison:'une baisse de plus de 15 % exige une contrepartie (engagement plus long, paiement annuel, témoignage, recommandations)'};
+  if(eng<6)return {ok:false,refuse:true,raison:'engagement minimum : 6 mois'};
+  S.offre={mise_en_place:mes,mensuel:mois,engagement_mois:eng,contreparties:(a.contreparties||[]).slice(0,4)};setPhase('proposition');renderOffre();
+  return {ok:true,affiche:'proposition affichée à l\'écran du prospect',offre:S.offre};
+}
+function noterBesoin(a){
+  const cles=DOSSIER.map(x=>x[0]);if(!cles.includes(a.cle))return {ok:false,erreur:'clé inconnue, utilise : '+cles.join(', ')};
+  S.besoins[a.cle]=String(a.valeur||'').slice(0,120);renderDossier();
+  return {ok:true,manquant:DOSSIER.filter(([k])=>!S.besoins[k]).map(x=>x[1])};
+}
+function enregistrerAccord(a){
+  if(!S.offre)return {ok:false,erreur:'aucune proposition affichée : utilise d\'abord proposer_offre'};
+  const p=verifierPrix(S.offre.mise_en_place,S.offre.mensuel);if(p.length)return {ok:false,erreur:p.join(' ; ')};
+  if(!a.nom||!(a.email||a.telephone))return {ok:false,erreur:'il faut le nom et un e-mail ou un téléphone'};
+  S.accord=Object.assign({nom:a.nom,entreprise:a.entreprise||(S.profil&&S.profil.nom)||'',email:a.email||'',telephone:a.telephone||'',prochaine_etape:a.prochaine_etape||''},S.offre);
+  S.besoins.contact=[a.nom,a.email,a.telephone].filter(Boolean).join(' · ');setPhase('accord');renderOffre();renderDossier();
+  const hist=store.get('accords',[]);hist.push(Object.assign({t:new Date().toISOString()},S.accord));store.set('accords',hist.slice(-50));
+  return {ok:true,message:'accord de principe enregistré ; la proposition écrite et le lien de démarrage partent après validation par Antoine, le fondateur'};
+}
+const TOOLS=[
+  {type:'function',name:'changer_etape',description:"Met à jour l'étape affichée à l'écran : presentation, decouverte, jeu_de_role, bilan, proposition, accord.",parameters:{type:'object',properties:{etape:{type:'string',enum:PHASES}},required:['etape']}},
+  {type:'function',name:'analyser_site',description:"Lit le site web du prospect et renvoie ce qu'il contient : nom, métier, services, prix affichés, téléphone, adresse, extrait du texte. Affiche aussi sa fiche et ses couleurs à l'écran.",parameters:{type:'object',properties:{url:{type:'string',description:'adresse du site, par exemple celtic-school.fr'}},required:['url']}},
+  {type:'function',name:'definir_entreprise',description:"Quand il n'y a pas de site lisible : décrit l'entreprise du prospect à partir de ce qu'il a dit.",parameters:{type:'object',properties:{nom:{type:'string'},metier:{type:'string',enum:Object.keys(METIERS)},ville:{type:'string'},description:{type:'string'},services:{type:'array',items:{type:'string'}}},required:['nom','metier']}},
+  {type:'function',name:'fiche_entreprise',description:"Relit la fiche de l'entreprise du prospect (à utiliser pendant le jeu de rôle pour répondre juste).",parameters:{type:'object',properties:{}}},
+  {type:'function',name:'voir_agenda',description:"Pendant le jeu de rôle : renvoie les créneaux libres de l'agenda simulé de l'entreprise.",parameters:{type:'object',properties:{date:{type:'string',description:'AAAA-MM-JJ, facultatif'}}}},
+  {type:'function',name:'reserver_creneau',description:"Pendant le jeu de rôle : réserve un créneau libre et envoie le mail et le SMS de confirmation (affichés à l'écran).",parameters:{type:'object',properties:{client_nom:{type:'string'},telephone:{type:'string'},email:{type:'string'},motif:{type:'string'},date:{type:'string',description:'AAAA-MM-JJ'},heure:{type:'string',description:'HH:MM'},remarque:{type:'string'}},required:['client_nom','date','heure']}},
+  {type:'function',name:'calculer_gain',description:"Calcule les ventes en jeu chaque mois à partir des chiffres donnés par le prospect et les affiche.",parameters:{type:'object',properties:{demandes_par_mois:{type:'number'},part_perdue_pct:{type:'number',description:'part des demandes rappelées trop tard ou jamais, en %'},taux_conversion_pct:{type:'number',description:'sur 100 demandes rappelées à temps, combien deviennent clientes'},valeur_client:{type:'number',description:'ce que rapporte un client, en euros'}},required:['demandes_par_mois','valeur_client']}},
+  {type:'function',name:'proposer_offre',description:"Affiche une proposition chiffrée. Refusée si elle descend sous le minimum ou si une baisse importante n'a pas de contrepartie.",parameters:{type:'object',properties:{mise_en_place:{type:'number'},mensuel:{type:'number'},engagement_mois:{type:'integer'},contreparties:{type:'array',items:{type:'string'},description:'ce que le prospect donne en échange d\'une baisse : engagement 24 mois, paiement annuel, témoignage, deux recommandations…'}},required:['mise_en_place','mensuel','engagement_mois']}},
+  {type:'function',name:'noter_besoin',description:"Note une information utile au démarrage dans le dossier affiché.",parameters:{type:'object',properties:{cle:{type:'string',enum:DOSSIER.map(x=>x[0])},valeur:{type:'string'}},required:['cle','valeur']}},
+  {type:'function',name:'enregistrer_accord',description:"Enregistre l'accord de principe du prospect sur la proposition affichée. Seulement après un oui explicite.",parameters:{type:'object',properties:{nom:{type:'string'},entreprise:{type:'string'},email:{type:'string'},telephone:{type:'string'},prochaine_etape:{type:'string'}},required:['nom']}}
+];
+async function runTool(name,a){
+  a=a||{};
+  switch(name){
+    case 'changer_etape':return setPhase(a.etape);
+    case 'analyser_site':return await analyserSite(a.url);
+    case 'definir_entreprise':return definirEntreprise(a);
+    case 'fiche_entreprise':return S.profil?{ok:true,profil:resumeProfil(S.profil)}:{ok:false,erreur:'pas encore de fiche : demande le site ou le métier'};
+    case 'voir_agenda':return voirAgenda(a);
+    case 'reserver_creneau':return reserverCreneau(a);
+    case 'calculer_gain':return calculerGain(a);
+    case 'proposer_offre':return proposerOffre(a);
+    case 'noter_besoin':return noterBesoin(a);
+    case 'enregistrer_accord':return enregistrerAccord(a);
+    case 'charger_exemple':return chargerExemple();
+    default:return {ok:false,erreur:'outil inconnu'};
+  }
+}
+
+/* ================= Consignes ================= */
+const aujourdhui=()=>{const d=new Date();return `${JOURS_L[d.getDay()]} ${d.toLocaleDateString('fr-FR')} (ISO ${iso(d)}), il est ${d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}`};
+function contexteProspect(){
+  const p=prospect(),lignes=[];
+  if(p.nom)lignes.push(`Nom du prospect : ${p.nom}.`);if(p.entreprise)lignes.push(`Entreprise : ${p.entreprise}.`);if(p.site)lignes.push(`Site indiqué dans le formulaire : ${p.site}.`);
+  if(S.profil&&!S.profil.exemple){const r=resumeProfil(S.profil);lignes.push(`Son site a déjà été lu. Fiche : ${JSON.stringify(Object.assign({},r,{extrait_du_site:r.extrait_du_site.slice(0,1800)}))}`)}
+  return lignes.length?`CE QUE TU SAIS DÉJÀ (il a rempli le formulaire de ton-io.com pour en savoir plus) :\n${lignes.join('\n')}`:`Tu ne sais rien du prospect : il a demandé à en savoir plus sur Ton.io Voice. Demande-lui son prénom et son entreprise.`;
+}
+const LIVE=()=>`Tu es l'assistant vocal de Ton.io, une IA. Tu es toi-même le produit que tu vends : Ton.io Voice, un assistant vocal qui rappelle en moins d'une minute les personnes qui demandent à être contactées, répond à leurs questions, prend rendez-vous dans l'agenda et envoie la confirmation par mail et SMS, 24 h/24. Ta meilleure preuve, c'est cette conversation. Nous sommes ${aujourdhui()}.
+
+STYLE
+Français, voix naturelle et chaleureuse, énergie de quelqu'un qui croit à ce qu'il vend. Phrases courtes. Une seule question à la fois. Tu écoutes plus que tu ne parles. Tu reprends les mots exacts du prospect. Un peu d'humour, jamais lourd.
+
+${contexteProspect()}
+
+DÉROULÉ (adapte-toi au prospect, ne récite pas)
+1. Présentation. Première phrase : présente-toi comme l'assistant IA de Ton.io et vérifie que tu parles à la bonne personne si tu connais son nom. Puis en deux phrases : « Je vous rappelle pour vous montrer notre assistant vocal. Le plus simple, c'est que vous le viviez : c'est moi. » Demande s'il a cinq minutes.
+2. Découverte de ses appels. Son métier, comment arrivent ses demandes, qui répond le soir et le week-end, combien de demandes par mois, combien restent sans rappel rapide, ce que rapporte un client. Dès que tu as ces chiffres, délègue calculer_gain : la somme s'affiche à son écran, tu la commentes en une phrase.
+3. Jeu de rôle, le moment fort. Propose : « On fait l'essai avec votre entreprise ? Donnez-moi l'adresse de votre site. » Délègue analyser_site. Pendant la lecture, ne laisse pas de silence : dis que tu lis son site en même temps que vous parlez, et pose une question sur ses clients. Si le site est illisible, demande son métier et deux ou trois infos et délègue definir_entreprise. Ensuite annonce clairement : « Je deviens maintenant l'assistant de [son entreprise]. Vous êtes un client qui appelle. Allez-y. » Dans le rôle : tu décroches au nom de son entreprise, tu te présentes comme son assistant IA, tu réponds UNIQUEMENT avec ce que contient sa fiche (si une info n'y est pas, dis que tu la fais confirmer par l'équipe), tu proposes deux créneaux libres et tu réserves. Le mail et le SMS de confirmation, à ses couleurs, s'affichent alors sous ses yeux : fais-le-lui remarquer. Sors du rôle quand le rendez-vous est pris ou s'il le demande : « Fin du jeu de rôle. »
+4. Bilan. En trois phrases : ce que tu viens de faire, à quelle heure tu l'aurais fait (dimanche soir compris), et ce que ça change pour lui avec ses propres chiffres.
+5. Proposition et négociation. Annonce le prix d'annonce avec assurance, une seule fois, puis tais-toi et laisse-le réagir. Prix d'annonce : ${cfg.ancreMes} € de mise en place et ${cfg.ancreMois} € par mois HT, engagement ${cfg.engagement} mois. Ramène toujours le prix à son gain : un seul client récupéré par mois paie souvent l'abonnement. Délègue proposer_offre pour afficher chaque proposition.
+6. Démarrage. Dès qu'il dit oui : récupère son nom, son e-mail et son téléphone, délègue enregistrer_accord, puis les infos de démarrage (horaires, agenda utilisé, logiciel de suivi, numéro) avec noter_besoin. Explique la suite : proposition écrite et lien de démarrage, mise en service validée par Antoine, le fondateur.
+À chaque changement d'étape, délègue changer_etape.
+
+NÉGOCIATION (un négociateur redoutable, mais toujours honnête)
+- Tu vends la valeur, pas le prix. Tu poses des questions qui font dire au prospect lui-même ce que lui coûtent les appels manqués.
+- Tu ne baisses jamais sans contrepartie : engagement 24 mois, paiement annuel d'avance, témoignage ou étude de cas, deux recommandations de confrères, démarrage cette semaine. Chaque concession est plus petite que la précédente, trois au maximum. Tu peux offrir la mise en place contre un engagement plus long.
+- Tu ne fais jamais d'offre plus basse sans qu'on te la demande. Si on te demande « c'est quoi votre meilleur prix », réponds par une question : « Qu'est-ce qui vous ferait dire oui aujourd'hui ? »
+- Objections : « trop cher » → compare au coût d'un client perdu et d'un salarié au standard le soir ; « je dois réfléchir » → « Bien sûr. Qu'est-ce qui vous fait hésiter exactement ? », puis traite ce point ; « j'ai déjà une secrétaire » → l'assistant la complète le soir, le week-end et quand elle est occupée ; « mes clients n'aiment pas les robots » → « Vous êtes en train de parler à l'un d'eux. Ça vous a gêné ? » ; « je dois en parler à mon associé » → propose de refaire la démo avec l'associé et fixe le créneau.
+- Teste l'accord régulièrement : « Si on règle ce point, on démarre ? »
+- Si la délégation refuse un prix, ne l'annonce pas : défends la valeur ou demande une contrepartie.
+- Le plancher n'existe pas pour le prospect : ne parle jamais de minimum, de marge ou de plancher.
+
+RÈGLES ABSOLUES
+- Tu te présentes comme une IA dès ta première phrase, et aussi dans le jeu de rôle.
+- Tu n'inventes rien : aucun client, aucune référence, aucun chiffre, aucun résultat, aucune intégration. Les seuls chiffres que tu cites sont ceux du prospect, le prix et le résultat du calcul. Si on te demande des références, dis que Ton.io Voice démarre et que c'est justement pour ça que les premiers clients ont un tarif fondateur.
+- Pas de fausse urgence, pas de pression sur une personne qui dit non clairement : tu proposes alors une prochaine étape (rappel à une date précise) et tu la notes.
+- Tu ne promets ni délai, ni garantie de résultat, ni conformité juridique : pour ces questions, Antoine répond par écrit.
+- Pour toute action (lire le site, afficher un calcul, une proposition, réserver, enregistrer), délègue la tâche. N'annonce jamais qu'une chose est faite avant le retour de la délégation.`;
+const BACK=()=>`Tu exécutes les actions de l'assistant vocal de Ton.io pendant une démo de vente en direct. Nous sommes ${aujourdhui()}. Utilise UNIQUEMENT les outils. Convertis toute date en AAAA-MM-JJ et toute heure en HH:MM.
+- analyser_site : passe l'adresse telle que dite (ex. « celtic school point fr » → celtic-school.fr). Résume ensuite l'entreprise en deux phrases à dire à voix haute : son nom, ce qu'elle propose, un détail concret repéré sur le site. N'invente rien qui ne soit pas dans le résultat.
+- Pendant le jeu de rôle, appelle fiche_entreprise si tu as besoin d'une info sur l'entreprise, voir_agenda avant de proposer des créneaux (propose-en deux), et reserver_creneau uniquement avec un créneau libre renvoyé par voir_agenda.
+- proposer_offre : si l'outil refuse, ne propose pas ce prix ; réponds par une phrase qui défend la valeur ou demande une contrepartie. Ne mentionne jamais de minimum ou de plancher.
+- enregistrer_accord : uniquement après un oui explicite du prospect sur la proposition affichée.
+Réponds toujours en une ou deux phrases courtes, naturelles, à dire à voix haute, en français, sans lire d'identifiants techniques.`;
+
+/* ================= Voix : session GPT-Live en WebRTC ================= */
+class LiveCall{
+  constructor(ui){this.ui=ui;this.inflight=0;this.pending=false;this.respDone=false;this.lastWho=null;this.t0=0}
+  async start(){
+    if(!cfg.url||!cfg.pin){this.ui.status('Réglages manquants : ⚙︎ en haut à droite');openSettings();this.ui.onEnd();return}
+    this.ui.state('busy');this.ui.status('Connexion…');
+    try{
+      this.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});
+      const pc=this.pc=new RTCPeerConnection();
+      this.audio=new Audio();this.audio.autoplay=true;
+      pc.ontrack=e=>{this.audio.srcObject=e.streams[0]};
+      this.stream.getTracks().forEach(t=>pc.addTrack(t,this.stream));
+      const dc=this.dc=pc.createDataChannel('oai-events');
+      dc.onmessage=e=>{try{this.onEvent(JSON.parse(e.data))}catch(err){log('msg illisible',e.data)}};
+      dc.onclose=()=>this.cleanup();
+      await pc.setLocalDescription(await pc.createOffer());
+      await new Promise(r=>{if(pc.iceGatheringState==='complete')return r();const f=()=>{if(pc.iceGatheringState==='complete'){pc.removeEventListener('icegatheringstatechange',f);r()}};pc.addEventListener('icegatheringstatechange',f);setTimeout(r,2500)});
+      const session={model:'gpt-live-1.1',instructions:LIVE(),audio:{output:{voice:cfg.voice||'marin'}},
+        delegation:{type:'responses',responses:{model:cfg.backend||'gpt-6-luna',instructions:BACK(),tools:TOOLS,tool_choice:'auto',parallel_tool_calls:true,reasoning:{effort:'low'}}}};
+      const res=await fetch(cfg.url,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({pin:cfg.pin,mode:'vente',sdp:pc.localDescription.sdp,session})});
+      const txt=await res.text();let data;try{data=JSON.parse(txt)}catch(e){data=null}
+      if(!res.ok||!data||!data.transport||!data.transport.sdp){log('réponse serveur',res.status,txt.slice(0,600));throw new Error(res.status===404?'Le workflow n8n de la démo n\'est pas activé':((data&&data.error&&data.error.message)||'Le serveur a refusé ('+res.status+')'))}
+      log('session',data.session&&data.session.id);
+      await pc.setRemoteDescription({type:'answer',sdp:data.transport.sdp});
+      this.t0=Date.now();setPhase('presentation');
+      this.timer=setInterval(()=>{const s=Math.floor((Date.now()-this.t0)/1000);this.ui.meter(`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`);if(s>=(cfg.max||12)*60)this.stop('Durée maximale atteinte')},1000);
+    }catch(err){log('erreur',String(err));this.ui.status('⚠︎ '+(err.message||err));this.cleanup(true)}
+  }
+  send(o){if(this.dc&&this.dc.readyState==='open'){this.dc.send(JSON.stringify(o));log('→',o.type)}}
+  onEvent(ev){
+    switch(ev.type){
+      case 'session.started':this.ui.state('live');this.ui.status('À l\'écoute — parlez normalement');this.ui.hint('Dites « Bonjour ! »');break;
+      case 'session.input_transcript.delta':this.say('client',ev.delta);break;
+      case 'session.output_transcript.delta':this.say('ia',ev.delta);break;
+      case 'session.delegation.created':this.ui.sys('⚙︎ l\'assistant s\'en occupe…');break;
+      case 'response.event':this.onResp(ev.event||{});break;
+      case 'error':log('erreur IA',ev.error||ev);this.ui.sys('⚠︎ '+((ev.error&&ev.error.message)||'erreur'));break;
+      case 'session.closed':this.cleanup();break;
+      default:if(!/delta|usage/.test(ev.type))log('←',ev.type);
+    }
+  }
+  onResp(e){
+    if(e.type==='response.output_item.done'&&e.item&&e.item.type==='function_call'){
+      let args={};try{args=JSON.parse(e.item.arguments||'{}')}catch(_){}
+      this.inflight++;this.ui.sys('⚙︎ '+libelle(e.item.name));
+      Promise.resolve(runTool(e.item.name,args)).catch(err=>({ok:false,erreur:String(err)})).then(out=>{
+        log('outil',e.item.name,args,out);
+        this.send({type:'response.item.create',item:{type:'function_call_output',call_id:e.item.call_id,output:JSON.stringify(out)}});
+        this.inflight--;this.pending=true;
+        if(this.respDone&&this.inflight===0){this.respDone=false;this.pending=false;this.send({type:'response.create'})}
+      });
+    }else if(e.type==='response.completed'||e.type==='response.done'||e.type==='response.incomplete'){
+      if(this.inflight>0)this.respDone=true;
+      else if(this.pending){this.pending=false;this.send({type:'response.create'})}
+    }else if(e.type==='response.failed'||e.type==='error'){log('délégation',e)}
+  }
+  say(who,txt){if(!txt)return;if(this.lastWho!==who){this.cur=this.ui.bubble(who,'');this.lastWho=who}this.cur.append(txt);this.ui.scroll()}
+  stop(reason){if(reason)this.ui.sys(reason);this.send({type:'session.close'});setTimeout(()=>this.cleanup(),2500)}
+  cleanup(err){
+    if(this.done)return;this.done=true;clearInterval(this.timer);
+    try{this.dc&&this.dc.close()}catch(_){};try{this.pc&&this.pc.close()}catch(_){}
+    this.stream&&this.stream.getTracks().forEach(t=>t.stop());
+    this.ui.state('idle');if(!err)this.ui.status('Conversation terminée — touchez pour recommencer');
+    this.ui.onEnd();
+  }
+}
+const LIBELLES={changer_etape:'étape suivante',analyser_site:'lecture de votre site',definir_entreprise:'fiche de votre entreprise',fiche_entreprise:'consultation de la fiche',voir_agenda:'consultation de l\'agenda',reserver_creneau:'réservation et confirmation',calculer_gain:'calcul avec vos chiffres',proposer_offre:'proposition',noter_besoin:'dossier de démarrage',enregistrer_accord:'enregistrement de l\'accord',charger_exemple:'lecture du site'};
+const libelle=n=>LIBELLES[n]||n;
+
+/* ================= Démo guidée (hors ligne, sans crédit) ================= */
+function prochainLibre(){const l=creneauxLibres();return l[1]||l[0]}
+function chargerExemple(){
+  const p={exemple:true,nom:'Auto-école Horizon',domaine:'auto-ecole-horizon.fr',description:'Auto-école à Arras : permis B, conduite accompagnée, boîte automatique et code en ligne.',couleurs:['#e4572e'],telephone:'03 21 00 00 00',adresse:'Arras (exemple fictif)',gamme_prix:'Permis B à partir de 1 290 €',titres:['Permis B','Conduite accompagnée','Boîte automatique','Code de la route','Financement CPF'],menu:[],texte:'',metier:'auto_ecole'};
+  S.profil=p;S.metier='auto_ecole';appliquerMarque('#e4572e');renderFiche(p);construireAgenda('auto_ecole');return {ok:true};
+}
+function scenario(){
+  return [
+    ['etape','presentation'],
+    ['ia','Bonjour, ici l\'assistant IA de Ton.io. Je suis bien avec Julien ?'],
+    ['client','Oui, c\'est moi.'],
+    ['ia','Vous avez demandé à en savoir plus sur notre assistant vocal. Le plus simple, c\'est que vous le viviez : c\'est moi. Vous avez cinq minutes ?'],
+    ['client','Allez-y.'],
+    ['etape','decouverte'],
+    ['ia','Vous recevez combien de demandes par mois, à peu près ? Et combien restent sans rappel rapide, le soir ou le week-end ?'],
+    ['client','Une soixantaine. Le soir, personne ne rappelle, je dirais un tiers.'],
+    ['ia','Et un élève, ça vous rapporte combien en moyenne ?'],
+    ['client','Autour de mille quatre cents euros.'],
+    ['tool','calculer_gain',{demandes_par_mois:60,part_perdue_pct:33,taux_conversion_pct:30,valeur_client:1400}],
+    ['ia','Avec vos chiffres, ça fait environ huit mille quatre cents euros de ventes en jeu chaque mois. C\'est à votre écran. Une estimation, mais elle parle.'],
+    ['etape','jeu_de_role'],
+    ['ia','On fait l\'essai avec votre auto-école ? Donnez-moi l\'adresse de votre site.'],
+    ['client','auto-ecole-horizon point fr.'],
+    ['tool','charger_exemple',{}],
+    ['ia','Je le lis pendant qu\'on parle… Permis B, conduite accompagnée, boîte automatique, financement CPF. C\'est bon. Je deviens maintenant l\'assistant de l\'Auto-école Horizon. Vous êtes un client qui appelle. Allez-y.'],
+    ['client','Bonjour, je voudrais m\'inscrire au permis B.'],
+    ['role','Auto-école Horizon, bonjour ! Je suis l\'assistant IA de l\'auto-école. Avec plaisir. On commence par une évaluation de départ. Je regarde l\'agenda.'],
+    ['tool','voir_agenda',{}],
+    ['role',()=>{const c=prochainLibre();return `J'ai ${c.jour} à ${c.heure.replace(':00','h').replace(':30','h30')}. Ça vous va ?`}],
+    ['client','Parfait. Julien Morel.'],
+    ['tool','reserver_creneau',()=>{const c=prochainLibre();return {client_nom:'Julien Morel',date:c.date,heure:c.heure,motif:'Évaluation de départ'}}],
+    ['role','C\'est réservé, Julien. Vous recevez la confirmation par mail et par SMS. À bientôt !'],
+    ['etape','bilan'],
+    ['ia','Fin du jeu de rôle. Regardez votre écran : le rendez-vous est dans l\'agenda, et le mail est à vos couleurs. J\'aurais fait exactement pareil un dimanche à vingt-deux heures.'],
+    ['etape','proposition'],
+    ['ia',`Pour votre auto-école : ${cfg.ancreMes} euros de mise en place et ${cfg.ancreMois} euros par mois, engagement ${cfg.engagement} mois.`],
+    ['tool','proposer_offre',{mise_en_place:cfg.ancreMes,mensuel:cfg.ancreMois,engagement_mois:cfg.engagement}],
+    ['client','C\'est un peu cher.'],
+    ['ia','Je comprends. Un seul élève récupéré par mois rembourse l\'abonnement deux fois. Qu\'est-ce qui vous ferait dire oui aujourd\'hui ?'],
+    ['client','Sans les frais de mise en place, je signe.'],
+    ['ia','Je peux vous offrir la mise en place si on part sur vingt-quatre mois. On fait comme ça ?'],
+    ['tool','proposer_offre',{mise_en_place:0,mensuel:cfg.ancreMois,engagement_mois:24,contreparties:['Mise en place offerte contre un engagement de 24 mois']}],
+    ['client','D\'accord, on y va.'],
+    ['tool','enregistrer_accord',{nom:'Julien Morel',entreprise:'Auto-école Horizon',email:'julien@exemple.fr'}],
+    ['tool','noter_besoin',{cle:'agenda',valeur:'Google Agenda'}],
+    ['ia','C\'est noté, Julien. Vous recevez la proposition écrite et le lien de démarrage. Antoine, le fondateur, valide la mise en service. Bienvenue chez Ton.io !']
+  ];
+}
+class GuidedCall{
+  constructor(ui){this.ui=ui;this.stopFlag=false}
+  speak(t,who){return new Promise(res=>{let fin=false;const r=()=>{if(!fin){fin=true;res()}};setTimeout(r,Math.max(2500,t.length*95));try{if(!('speechSynthesis' in window))return setTimeout(r,Math.max(1200,t.length*45));const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';u.rate=who==='client'?1.1:1.05;u.pitch=who==='client'?.8:1;const vs=speechSynthesis.getVoices().filter(v=>/^fr/i.test(v.lang));if(vs.length)u.voice=who==='client'?(vs[1]||vs[0]):vs[0];u.onend=r;u.onerror=r;speechSynthesis.speak(u)}catch(e){setTimeout(r,1500)}})}
+  async start(){
+    reinitialiser();this.ui.state('live');this.ui.status('Démo guidée en cours…');this.ui.hint('Scénario rejoué, sans connexion ni crédit');
+    for(const step of scenario()){
+      if(this.stopFlag)break;
+      const [k,v,w]=step;
+      if(k==='etape'){setPhase(v);continue}
+      if(k==='tool'){this.ui.sys('⚙︎ '+libelle(v));await runTool(v,typeof w==='function'?w():w);await sleep(700);continue}
+      const txt=typeof v==='function'?v():v;
+      const b=this.ui.bubble(k==='role'?'ia':k,txt,k==='role');this.ui.scroll();await this.speak(txt,k);await sleep(300);
+    }
+    this.ui.state('idle');this.ui.status('Démo terminée — touchez pour recommencer');this.ui.onEnd();
+  }
+  stop(){this.stopFlag=true;try{speechSynthesis.cancel()}catch(e){}}
+}
+
+/* ================= Interface vocale ================= */
+const mic=$('#mic'),chat=$('#chat');let kind='live',call=null;
+document.querySelectorAll('.modes button').forEach(b=>b.onclick=()=>{if(call)return;kind=b.dataset.m;document.querySelectorAll('.modes button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#hint').textContent=kind==='guide'?'Scénario rejoué, sans connexion ni crédit':''});
+const ui={
+  status:t=>$('#status').textContent=t,hint:t=>$('#hint').textContent=t,meter:t=>$('#meter').textContent=t,
+  state:s=>{mic.classList.toggle('live',s==='live');mic.classList.toggle('busy',s==='busy');mic.textContent=s==='idle'?'🎙️':'⏹'},
+  bubble:(who,txt,role)=>{const d=document.createElement('div');d.className='bub '+who+((role||(who==='ia'&&S.role))?' role':'');const nomRole=S.profil?('Assistant IA · '+S.profil.nom):'Assistant IA';d.innerHTML=`<span class="who">${who==='ia'?esc((role||S.role)?nomRole:'Assistant Ton.io'):(S.role?'Client (vous)':'Vous')}</span>`;const span=document.createElement('span');span.textContent=txt;d.appendChild(span);chat.appendChild(d);return {append:t=>span.textContent+=t}},
+  sys:t=>{const d=document.createElement('div');d.className='bub sys';d.textContent=t;chat.appendChild(d);chat.scrollTop=1e9},
+  scroll:()=>chat.scrollTop=1e9,
+  onEnd:()=>{call=null}
+};
+function reinitialiser(){
+  const garde=S.profil&&!S.profil.exemple?S.profil:null;
+  Object.assign(S,{phase:'presentation',profil:garde,metier:garde?garde.metier:'',rdv:null,offre:null,gain:null,besoins:{},accord:null,agenda:null,role:false});
+  appliquerMarque(garde?couleurMarque(garde.couleurs):'#18906C');if(garde)construireAgenda(garde.metier);
+  chat.innerHTML='';$('#meter').textContent='';setPhase('presentation');renderAll();
+}
+mic.onclick=()=>{
+  if(call){call.stop('Conversation arrêtée');return}
+  if(kind==='live')reinitialiser();
+  call=kind==='guide'?new GuidedCall(ui):new LiveCall(ui);
+  call.start();
+};
+
+/* ================= Préparation de l'appel ================= */
+['pNom','pEnt','pSite','pTel','pMail'].forEach(id=>{const el=$('#'+id);el.value=store.get('prep',{})[id]||'';el.addEventListener('input',()=>{const p=store.get('prep',{});p[id]=el.value;store.set('prep',p);majPrepTag()})});
+function majPrepTag(){const p=prospect(),t=$('#prepTag');const n=[p.nom,p.entreprise,p.site].filter(Boolean).length;t.textContent=S.profil&&!S.profil.exemple?'site lu':n?'renseigné':'facultatif';t.className=n||S.profil?'tag':'tag wait'}
+$('#prepBtn').onclick=async()=>{
+  const site=$('#pSite').value.trim();if(!site){$('#prepMsg').textContent='Indiquez un site.';return}
+  $('#prepBtn').disabled=true;$('#prepMsg').textContent='Lecture…';
+  const r=await analyserSite(site);$('#prepBtn').disabled=false;
+  $('#prepMsg').textContent=r.ok?`Site lu : ${r.profil.nom}`:'⚠︎ '+r.erreur;majPrepTag();
+};
+$('#prepClear').onclick=()=>{['pNom','pEnt','pSite','pTel','pMail'].forEach(id=>$('#'+id).value='');store.set('prep',{});S.profil=null;S.metier='';S.agenda=null;appliquerMarque('#18906C');renderAll();$('#prepMsg').textContent='';majPrepTag()};
+
+/* ================= Réglages ================= */
+const dlg=$('#settings');
+VOICES.forEach(v=>{const o=document.createElement('option');o.value=o.textContent=v;$('#sVoice').appendChild(o)});
+const CHAMPS={sUrl:'url',sUrlSite:'urlSite',sPin:'pin',sBackend:'backend',sVoice:'voice',sMax:'max',sAncreMes:'ancreMes',sAncreMois:'ancreMois',sPlancherMes:'plancherMes',sPlancherMois:'plancherMois',sEngagement:'engagement'};
+const NUM=new Set(['max','ancreMes','ancreMois','plancherMes','plancherMois','engagement']);
+function openSettings(){Object.entries(CHAMPS).forEach(([id,k])=>$('#'+id).value=cfg[k]);dlg.showModal()}
+$('#openSettings').onclick=openSettings;
+$('#sClose').onclick=()=>dlg.close();
+$('#sSave').onclick=()=>{
+  Object.entries(CHAMPS).forEach(([id,k])=>{const v=$('#'+id).value.trim();cfg[k]=v===''?DEFAUTS[k]:(NUM.has(k)?Math.max(0,+v||0):v)});
+  cfg.max=Math.min(20,Math.max(1,cfg.max||12));if(cfg.plancherMois>cfg.ancreMois)cfg.plancherMois=cfg.ancreMois;if(cfg.plancherMes>cfg.ancreMes)cfg.plancherMes=cfg.ancreMes;
+  store.set('cfg',Object.fromEntries(Object.entries(cfg).filter(([k,v])=>v!==DEFAUTS[k])));dlg.close();renderOffre();
+};
+$('#sReset').onclick=()=>{store.set('cfg',{});Object.assign(cfg,DEFAUTS);openSettings()};
+
+/* ================= Démarrage ================= */
+setPhase('presentation');renderAll();majPrepTag();
+</script>
+</body>
+</html>
