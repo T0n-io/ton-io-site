@@ -39,6 +39,27 @@ jobs:
           echo "Empreinte de la clé utilisée : $(ssh-keygen -lf ~/.ssh/deploy | cut -d' ' -f2)"
           ssh-keyscan -p "${{ secrets.SSH_PORT }}" "${{ secrets.SSH_HOST }}" >> ~/.ssh/known_hosts 2>/dev/null
 
+      - name: Mot de passe des démos (fichier hors de public_html)
+        env:
+          RSH: ssh -i ~/.ssh/deploy -p ${{ secrets.SSH_PORT }}
+          HOTE: ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}
+          MDP: ${{ secrets.DEMO_MOT_DE_PASSE }}
+        run: |
+          # Chaque dossier protégé pointe vers ce fichier : on vérifie que le chemin correspond au compte.
+          dossier=$($RSH "$HOTE" 'printf %s "$HOME"')
+          attendu="$dossier/.ton-io/demos.htpasswd"
+          for f in $(grep -rl '^AuthUserFile' site); do
+            grep -q "^AuthUserFile $attendu\$" "$f" || { echo "::error file=$f::AuthUserFile doit valoir $attendu"; exit 1; }
+          done
+          if [ -z "$MDP" ]; then
+            echo "::warning::Secret DEMO_MOT_DE_PASSE absent : les démos restent fermées (erreur 500) tant qu'il n'est pas créé."
+            exit 0
+          fi
+          # Le mot de passe ne passe ni en argument ni dans les journaux : seule son empreinte part sur le serveur.
+          empreinte=$(printf '%s' "$MDP" | openssl passwd -apr1 -stdin)
+          printf 'demo:%s\n' "$empreinte" | $RSH "$HOTE" 'mkdir -p ~/.ton-io && cat > ~/.ton-io/demos.htpasswd.tmp && chmod 644 ~/.ton-io/demos.htpasswd.tmp && mv ~/.ton-io/demos.htpasswd.tmp ~/.ton-io/demos.htpasswd'
+          echo "Mot de passe des démos à jour (identifiant : demo)" | tee -a $GITHUB_STEP_SUMMARY
+
       - name: Envoyer le site
         env:
           RSH: ssh -i ~/.ssh/deploy -p ${{ secrets.SSH_PORT }}
@@ -53,3 +74,9 @@ jobs:
           for u in / /robots.txt /sitemap.xml; do
             curl -fsS -o /dev/null -w "https://ton-io.com$u : HTTP %{http_code}\n" "https://ton-io.com$u" || echo "::warning::$u ne répond pas"
           done | tee -a $GITHUB_STEP_SUMMARY
+          # Les démos doivent demander le mot de passe (401), jamais s'afficher librement (200).
+          for d in $(find site -mindepth 1 -maxdepth 1 -type d -name 'demo*' -printf '%f\n'); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "https://ton-io.com/$d/")
+            echo "https://ton-io.com/$d/ sans mot de passe : HTTP $code (attendu : 401)" | tee -a $GITHUB_STEP_SUMMARY
+            [ "$code" = 401 ] || echo "::warning::/$d/ ne demande pas de mot de passe (HTTP $code)"
+          done
