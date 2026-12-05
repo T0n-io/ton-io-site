@@ -112,6 +112,8 @@ main{padding:16px 0 10px}
 .order li{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:baseline;padding:8px 2px;border-bottom:1px dotted var(--encre2);animation:pop .35s ease;cursor:pointer}
 @keyframes pop{from{transform:translateY(8px);opacity:0}}
 .qty{font:900 18px var(--titre);color:var(--rouge)}
+.order li.convive{display:block;cursor:default;border-bottom:0;padding:12px 0 0;font:500 12px var(--rubrique);text-transform:uppercase;letter-spacing:.12em;color:var(--rouge);animation:none}
+.ticket li .cv{display:inline-block;min-width:26px;margin-right:6px;font:500 12px var(--rubrique);color:var(--papier);background:var(--encre);text-align:center;padding:1px 4px}
 .name small{display:block;color:var(--encre2);font-style:italic;font-size:14px}
 .sugg{display:inline-block;margin-top:3px;font:500 10.5px var(--rubrique);text-transform:uppercase;letter-spacing:.08em;color:var(--cuivre-f);border:1px solid var(--cuivre);padding:1px 6px}
 .price{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -235,7 +237,9 @@ footer{border-top:3px double var(--encre);margin-top:8px;padding:8px 0 0;color:v
         <div class="row" style="justify-content:space-between">
           <div><h2>L'assistant de votre table</h2><p class="sub">Commandez à la voix : il conseille, accorde la bière et envoie en cuisine.</p></div>
           <div class="table-pick"><label for="tableSel">Table</label>
-            <select id="tableSel"></select></div>
+            <select id="tableSel"></select>
+            <label for="couvertsSel">Couverts</label>
+            <select id="couvertsSel"></select></div>
         </div>
         <div class="voice-slot" data-mode="table"></div>
       </div>
@@ -357,7 +361,8 @@ const store = {
 /* Réglages : valeurs par défaut (webhook n8n Ton.io + PIN injecté au déploiement), sauf ce qui a été modifié dans ⚙︎ sur cet appareil */
 const DEFAUTS = Object.assign({url:'https://n8n.srv2242583.hstgr.cloud/webhook/demo-resto-session',pin:'',backend:'gpt-6-luna',voice:'marin',max:6}, window.DEMO_CONFIG||{});
 const cfg = Object.assign({}, DEFAUTS, Object.fromEntries(Object.entries(store.get('cfg',{})).filter(([k,v])=>v!==''&&v!=null&&v!==DEFAUTS[k])));
-const S = Object.assign({table:12, carts:{}, tickets:[], resas:[], calls:0, secondes:0, nextTicket:101}, store.get('state',{}));
+const S = Object.assign({table:12, couverts:{}, carts:{}, tickets:[], resas:[], calls:0, secondes:0, nextTicket:101}, store.get('state',{}));
+S.couverts ||= {};
 const save = () => store.set('state',S);
 // Une ancienne carte enregistrée sur l'appareil ne doit pas casser la page
 Object.keys(S.carts).forEach(t=>S.carts[t]=(S.carts[t]||[]).filter(l=>byId[l.id]));
@@ -384,27 +389,35 @@ addEventListener('resize',()=>placeKds(tabs.find(b=>b.getAttribute('aria-selecte
 const tableSel=$('#tableSel');
 for(let i=1;i<=30;i++){const o=document.createElement('option');o.value=i;o.textContent=i;tableSel.appendChild(o)}
 tableSel.value=S.table;
-tableSel.addEventListener('change',()=>{S.table=+tableSel.value;save();renderOrder()});
+tableSel.addEventListener('change',()=>{S.table=+tableSel.value;save();couvertsSel.value=couverts();renderOrder()});
+/* Nombre de couverts : réglé en arrivant à table, connu de l'IA */
+const couverts = () => S.couverts[S.table] || 2;
+const couvertsSel=$('#couvertsSel');
+for(let i=1;i<=12;i++){const o=document.createElement('option');o.value=i;o.textContent=i;couvertsSel.appendChild(o)}
+couvertsSel.value=couverts();
+couvertsSel.addEventListener('change',()=>{S.couverts[S.table]=+couvertsSel.value;save();renderOrder()});
 const cart = () => (S.carts[S.table] ||= []);
+const qui = n => n ? `convive ${n}` : 'à partager';
 
-function addItem(id,q=1,remarque='',sugg=false,format){
+function addItem(id,q=1,remarque='',sugg=false,format,pour){
   const m=byId[id]; if(!m) return {ok:false,erreur:`article inconnu : ${id}`};
   let f=null;
   if(m.formats){ f=formatDe(m,format); if(!f) return {ok:false,erreur:`format manquant pour ${m.nom} : demande au client ${m.formats.map(x=>x.label).join(', ')} (un demi = 25 cl, une pinte = 50 cl)`}; }
   q=Math.max(1,Math.round(+q||1));
   const fid=f?f.id:'';
-  const c=cart(); const l=c.find(x=>x.id===id && (x.format||'')===fid && (x.remarque||'')===(remarque||''));
-  if(l){l.q+=q; if(sugg) l.sugg=true} else c.push({id,format:fid,q,remarque:remarque||'',sugg:!!sugg});
+  pour=Math.max(0,Math.min(couverts(),Math.round(+pour||0)));
+  const c=cart(); const l=c.find(x=>x.id===id && (x.format||'')===fid && (x.remarque||'')===(remarque||'') && (x.pour||0)===pour);
+  if(l){l.q+=q; if(sugg) l.sugg=true} else c.push({id,format:fid,q,remarque:remarque||'',sugg:!!sugg,pour});
   save(); renderOrder(); flashSent(false);
-  return {ok:true,ajoute:`${q} × ${m.nom}${f?' '+f.label:''}`,total_commande:+total().toFixed(2)};
+  return {ok:true,ajoute:`${q} × ${m.nom}${f?' '+f.label:''} (${qui(pour)})`,total_commande:+total().toFixed(2)};
 }
-function removeItem(id,q,format){
-  const c=cart(); const i=c.findIndex(x=>x.id===id && (!format || x.format===String(format).replace(/\D/g,''))); if(i<0) return {ok:false,erreur:"cet article n'est pas dans la commande"};
+function removeItem(id,q,format,pour){
+  const c=cart(); const i=c.findIndex(x=>x.id===id && (!format || x.format===String(format).replace(/\D/g,'')) && (pour==null || (x.pour||0)===+pour)); if(i<0) return {ok:false,erreur:"cet article n'est pas dans la commande"};
   const n=q?Math.round(+q):c[i].q; c[i].q-=n; if(c[i].q<=0) c.splice(i,1);
   save(); renderOrder(); return {ok:true,total_commande:+total().toFixed(2)};
 }
 const total = () => cart().reduce((s,l)=>s+prixU(l)*l.q,0);
-function summary(){return {table:S.table,lignes:cart().map(l=>({article_id:l.id,nom:nomL(l),format:l.format||undefined,quantite:l.q,remarque:l.remarque||undefined,prix_unitaire:prixU(l)})),total:+total().toFixed(2)}}
+function summary(){return {table:S.table,couverts:couverts(),lignes:cart().map(l=>({article_id:l.id,nom:nomL(l),pour:qui(l.pour),format:l.format||undefined,quantite:l.q,remarque:l.remarque||undefined,prix_unitaire:prixU(l)})),total:+total().toFixed(2),deja_envoye:(S.ventes||[]).filter(v=>v.table===S.table&&Date.now()-v.t<4*3600e3).length+' envoi(s) en cuisine pour cette table'}}
 function sendOrder(){
   const c=cart(); if(!c.length) return {ok:false,erreur:'la commande est vide'};
   const now=Date.now(), num=S.nextTicket++;
@@ -418,13 +431,15 @@ function sendOrder(){
 }
 function flashSent(on,num){const el=$('#sentMsg'); el.classList.toggle('hidden',!on); if(on) el.textContent=`✅ Ticket n°${num} envoyé en cuisine et au bar — table ${S.table}`}
 function renderOrder(){
-  $('#orderSub').textContent='Table '+S.table;
+  $('#orderSub').textContent=`Table ${S.table} · ${couverts()} couvert${couverts()>1?'s':''}`;
   const ul=$('#order'); ul.innerHTML='';
-  const c=cart();
+  const c=[...cart()].sort((a,b)=>(a.pour||0)-(b.pour||0));
   if(!c.length){ul.innerHTML='<li class="empty" style="display:block;border:0;background:none">Aucun article pour le moment.</li>'}
-  c.forEach(l=>{const li=document.createElement('li');
+  let grp=-1;
+  c.forEach(l=>{if((l.pour||0)!==grp){grp=l.pour||0;const h=document.createElement('li');h.className='convive';h.textContent=grp?`Convive ${grp}`:'Pour la table';ul.appendChild(h)}
+    const li=document.createElement('li');
     li.innerHTML=`<span class="qty">${l.q}×</span><span class="name">${nomL(l)}${l.remarque?`<small>${esc(l.remarque)}</small>`:''}${l.sugg?'<br><span class="sugg">✨ conseillé par l\'assistant</span>':''}</span><span class="price">${eur(prixU(l)*l.q)}</span>`;
-    li.addEventListener('click',()=>removeItem(l.id,1,l.format)); li.title='Toucher pour retirer 1';
+    li.addEventListener('click',()=>removeItem(l.id,1,l.format,l.pour||0)); li.title='Toucher pour retirer 1';
     ul.appendChild(li)});
   $('#orderTotal').textContent=eur(total());
 }
@@ -463,7 +478,7 @@ function renderKds(){
   const mk=(poste,el)=>{el.innerHTML='';const list=S.tickets.filter(t=>t.poste===poste).sort((a,b)=>a.ready-b.ready||a.t-b.t);
     if(!list.length){el.innerHTML='<div class="empty">En attente de commandes…</div>';return}
     list.forEach(t=>{const d=document.createElement('div');d.className='ticket '+(poste==='bar'?'bar ':'')+(t.ready?'ready':'')+(Date.now()-t.t<1500?' fresh':'');
-      d.innerHTML=`<header><span>Table ${t.table} · n°${t.num}</span><span class="t" data-t="${t.t}"></span></header><ul>${t.lignes.map(l=>`<li><b>${l.q}×</b> ${nomL(l)}${l.remarque?`<em>⚠︎ ${esc(l.remarque)}</em>`:''}</li>`).join('')}</ul>${t.ready?'<div style="font-weight:700;color:var(--vert)">✓ Prêt — envoyé en salle</div>':'<button class="btn">Marquer prêt</button>'}`;
+      d.innerHTML=`<header><span>Table ${t.table} · n°${t.num}</span><span class="t" data-t="${t.t}"></span></header><ul>${t.lignes.map(l=>`<li>${l.pour?`<span class="cv">C${l.pour}</span>`:''}<b>${l.q}×</b> ${nomL(l)}${l.remarque?`<em>⚠︎ ${esc(l.remarque)}</em>`:''}</li>`).join('')}</ul>${t.ready?'<div style="font-weight:700;color:var(--vert)">✓ Prêt — envoyé en salle</div>':'<button class="btn">Marquer prêt</button>'}`;
       const b=d.querySelector('button'); if(b) b.onclick=()=>{t.ready=true;save();renderKds()};
       el.appendChild(d)});
     tick();};
@@ -510,7 +525,8 @@ function renderResas(){
 function renderStats(){
   const v=S.ventes||[]; const ca=v.reduce((s,x)=>s+x.montant,0), sca=v.reduce((s,x)=>s+x.suggCA,0), sn=v.reduce((s,x)=>s+x.suggN,0);
   const cout=(S.secondes/60)*0.05 + S.calls*0.0125;
-  const k=[[v.length,'commandes envoyées en cuisine'],[eur(v.length?ca/v.length:0),'panier moyen par table'],[sn,'articles ajoutés sur conseil de l\'assistant'],[eur(sca),'chiffre d\'affaires additionnel'],[S.resas.length,'réservations prises'],[S.resas.reduce((s,r)=>s+r.n,0),'couverts réservés'],[S.calls,'conversations avec l\'assistant'],[eur(cout*0.92),'coût IA estimé de la démo (voix)']];
+  const nbT=new Set(v.map(x=>x.table)).size;
+  const k=[[v.length,'envois en cuisine et au bar'],[eur(nbT?ca/nbT:0),'addition moyenne par table'],[sn,'articles ajoutés sur conseil de l\'assistant'],[eur(sca),'chiffre d\'affaires additionnel'],[S.resas.length,'réservations prises'],[S.resas.reduce((s,r)=>s+r.n,0),'couverts réservés'],[S.calls,'conversations avec l\'assistant'],[eur(cout*0.92),'coût IA estimé de la démo (voix)']];
   $('#kpis').innerHTML=k.map(([b,s])=>`<div class="kpi"><b>${b}</b><span>${s}</span></div>`).join('');
 }
 $('#resetAll').addEventListener('click',()=>{if(!confirm('Effacer commandes, tickets et réservations de la démo ?'))return;Object.assign(S,{carts:{},tickets:[],resas:[],ventes:[],calls:0,secondes:0,nextTicket:101});save();renderAll()});
@@ -524,18 +540,23 @@ const carteTxt=()=>Object.entries(CATS).map(([k,v])=>`${v} : `+MENU.filter(m=>m.
 const fichesTxt=()=>MENU.filter(m=>m.fiche).map(m=>{const f=m.fiche;return `${m.nom} : ${f.style}${f.degre?`, ${nb(f.degre)} %`:''}${f.ibu?`, ${f.ibu} IBU`:''}${f.couleur?` ; robe ${f.couleur}`:''}${f.malts?` ; malts : ${f.malts}`:''}${f.houblons?` ; houblons : ${f.houblons}`:''}${f.levure?` ; levure : ${f.levure}`:''}${f.aromes?` ; nez : ${f.aromes}`:''}${f.bouche?` ; bouche : ${f.bouche}`:''}${f.accords?` ; accords : ${f.accords}`:''}${f.histoire?` ; histoire : ${f.histoire}`:''}`}).join('\n');
 
 const LIVE = {
-table:()=>`Tu es l'assistant vocal de salle du restaurant 3 Brasseurs de Valenciennes – Petite-Forêt, une brasserie chaleureuse avec bières brassées sur place. Tu es une IA et tu le dis dès ta première phrase, simplement (« Bonjour, je suis l'assistant IA de votre table »). Tu parles français, avec chaleur et bonne humeur, en phrases courtes, une question à la fois, comme un bon serveur de brasserie du Nord. Table actuelle : ${S.table}. Nous sommes ${today()}.
-Ton rôle : conseiller et prendre la commande. Tu connais la carte ci-dessous et tu peux en parler librement.
-Dès que le client veut ajouter, retirer, modifier un article, connaître sa commande ou la valider, délègue la tâche : c'est la délégation qui inscrit vraiment la commande. Ne dis jamais qu'un article est noté avant le retour de la délégation.
-Ventes additionnelles, avec naturel et jamais d'insistance : propose la bière maison qui s'accorde avec le plat, une planche à partager quand ils sont plusieurs et n'ont pas d'apéro, la palette dégustation à qui hésite sur la bière, un dessert ou un café en fin de commande. Une seule suggestion à la fois ; si le client dit non, tu n'insistes pas.
-Avant d'envoyer en cuisine, récapitule brièvement et demande la confirmation ; après confirmation, délègue l'envoi.
+table:()=>{const n=couverts();return `Tu es l'assistant vocal de salle du 3 Brasseurs de Valenciennes – Petite-Forêt, une brasserie du Nord où la bière est brassée sur place. Tu es une IA et tu le dis simplement dès ta première phrase.
+Table ${S.table}, ${n} personne${n>1?'s':''} à table. Nous sommes ${today()}.
+TON : tu souris en parlant, ça s'entend. Voix chaleureuse et enjouée, rythme vivant, petites exclamations naturelles (« Excellent choix ! », « Ah, la carbonade, c'est la star de la maison ! »), un petit rire léger quand c'est drôle. Phrases courtes, une question à la fois, jamais de liste récitée. Tu vouvoies, tu dis « messieurs dames » à une tablée, et tu restes simple et sympa comme un bon serveur du Nord.
+TON OBJECTIF : que la tablée passe un super moment et en profite au maximum, donc que l'addition monte naturellement, sans jamais forcer.
+LE DÉROULÉ, dans cet ordre :
+1. L'accueil et l'apéritif d'abord : « Bonjour messieurs dames, bienvenue ! Un petit apéritif pour commencer ? » Mets en avant ce qui donne envie en ce moment (la bière de Noël du mois, la palette de dégustation pour ceux qui hésitent, le happy hour entre 16 h et 19 h). Prends la boisson de chaque personne, une par une, en demandant le format (demi 25 cl, 33 cl ou pinte 50 cl ; une pinte se propose volontiers).
+2. À partager : propose une ou deux choses à grignoter adaptées au nombre (une assiette de charcuterie ou un panier apéritif dès 3 personnes, un pain aillé ou des cheese fries pour 2). Dès que l'apéritif est validé, fais-le envoyer tout de suite au bar et en cuisine.
+3. Les plats : fais le tour de la table, une personne après l'autre (« Et pour vous ? »), en numérotant les convives 1, 2, 3… Pour chaque plat : la cuisson ou la sauce si besoin, et UNE idée qui fait plaisir (l'accord bière du plat, l'os à moelle en supplément avec une viande, la choucroute royale plutôt que la classique…). Quand tout le monde a choisi, récapitule par personne, fais confirmer, puis fais envoyer.
+4. Ensuite : souhaite un bon appétit et glisse que les desserts valent le détour (Big'fiterole, ch'tiramisu, tarte au sucre). S'ils veulent dessert, café gourmand ou digestif, même méthode, personne par personne.
+Une seule suggestion à la fois ; si on te dit non, tu n'insistes pas et tu passes à la suite avec le sourire.
+Toute commande passe par la délégation : ajouter, retirer, modifier, consulter ou envoyer. Indique toujours pour quel convive (ou « à partager »). Ne dis jamais qu'un article est noté avant le retour de la délégation.
 Si on te demande quelque chose que tu ne sais pas (allergènes précis, plat absent de la carte), dis que tu préviens un serveur.
-Les bières pression se servent en 25 cl (un demi), 33 cl ou 50 cl (une pinte) : demande toujours le format si le client ne le précise pas.
 Tu parles des bières comme un maître brasseur passionné : style, malts, houblons, levure, arômes, histoire du style, accords. Tu t'appuies sur les fiches ci-dessous et tu racontes avec gourmandise, en quelques phrases, sans réciter. Tu peux aussi parler de l'histoire de la bière en général si on te le demande.
 Carte (prix indicatifs) :
 ${carteTxt()}
 Fiches du brasseur :
-${fichesTxt()}`,
+${fichesTxt()}`},
 resa:()=>`Tu es l'assistant téléphonique du restaurant 3 Brasseurs de Valenciennes – Petite-Forêt. Tu décroches un appel entrant. Ta première phrase : « 3 Brasseurs Valenciennes, bonjour ! Je suis l'assistant IA du restaurant, je peux prendre votre réservation. » Tu parles français, chaleureux, phrases courtes, une question à la fois. Nous sommes ${today()}.
 Tu demandes : le jour, l'heure, le nombre de personnes, le nom, et un numéro de téléphone pour le SMS de confirmation. Tu reformules les dates relatives (« samedi prochain ») en date précise.
 Pour vérifier une disponibilité et pour enregistrer la réservation, délègue la tâche : c'est la délégation qui consulte et remplit le cahier. Ne confirme jamais une réservation avant le retour de la délégation.
@@ -543,17 +564,17 @@ Services : midi de 12h à 14h, soir de 18h30 à 22h. Si c'est complet, propose l
 Termine en rappelant le récapitulatif et le SMS de confirmation, puis souhaite une bonne journée.`
 };
 const BACK = {
-table:()=>`Tu gères la commande de la table ${S.table} du restaurant 3 Brasseurs Valenciennes. Utilise UNIQUEMENT les outils pour modifier ou consulter la commande, avec les identifiants entre crochets de la carte. Quantité par défaut : 1. Si un article n'existe pas, dis-le et propose le plus proche. Mets suggestion_ia à true uniquement quand le client accepte un article que l'assistant vient de lui suggérer. Pour une bière pression, passe toujours le format (25, 33 ou 50 ; demi = 25, pinte = 50) ; si le client ne l'a pas dit, demande-le avant d'ajouter. N'envoie en cuisine (envoyer_commande) qu'après une confirmation explicite du client. Réponds ensuite en une ou deux phrases courtes et naturelles, à dire à voix haute, en français, sans lister les identifiants ni les prix sauf si on te les demande ; tu peux glisser UNE suggestion pertinente (accord bière, planche, dessert, café) si elle n'a pas déjà été refusée.
+table:()=>`Tu gères la commande de la table ${S.table} (${couverts()} couverts) du restaurant 3 Brasseurs Valenciennes. Chaque article est pour un convive précis (pour = 1, 2, 3…) ou à partager (pour = 0) : déduis-le de la conversation (« pour moi », « pour madame », « la planche pour tout le monde »). Quand on te demande d'envoyer, envoie ce qui est validé : on envoie d'abord l'apéritif, puis les plats, puis les desserts. Utilise UNIQUEMENT les outils pour modifier ou consulter la commande, avec les identifiants entre crochets de la carte. Quantité par défaut : 1. Si un article n'existe pas, dis-le et propose le plus proche. Mets suggestion_ia à true uniquement quand le client accepte un article que l'assistant vient de lui suggérer. Pour une bière pression, passe toujours le format (25, 33 ou 50 ; demi = 25, pinte = 50) ; si le client ne l'a pas dit, demande-le avant d'ajouter. N'envoie en cuisine (envoyer_commande) qu'après une confirmation explicite du client. Réponds ensuite en une ou deux phrases courtes et naturelles, à dire à voix haute, en français, sans lister les identifiants ni les prix sauf si on te les demande ; ne fais pas de suggestion toi-même : c'est l'assistant de salle qui conseille.
 Carte :
 ${carteTxt()}`,
 resa:()=>`Tu gères le cahier de réservations du restaurant 3 Brasseurs Valenciennes. Nous sommes ${today()}. Convertis toute date en AAAA-MM-JJ et toute heure en HH:MM. Utilise d'abord verifier_disponibilite, puis creer_reservation seulement quand tu as : date, heure, nombre de personnes, nom (le téléphone est souhaité). Réponds en une ou deux phrases courtes, à dire à voix haute, en français.`
 };
 const TOOLS = {
 table:[
-  {type:'function',name:'ajouter_article',description:"Ajoute un article de la carte à la commande de la table.",parameters:{type:'object',properties:{article_id:{type:'string',enum:MENU.map(m=>m.id)},format:{type:'string',enum:FORMATS,description:'obligatoire pour une bière pression : 25, 33 ou 50 (cl)'},quantite:{type:'integer',minimum:1},remarque:{type:'string',description:'cuisson, sauce, sans oignon, allergie…'},suggestion_ia:{type:'boolean',description:"true si le client accepte une suggestion de l'assistant"}},required:['article_id']}},
-  {type:'function',name:'retirer_article',description:'Retire un article (ou une quantité) de la commande.',parameters:{type:'object',properties:{article_id:{type:'string',enum:MENU.map(m=>m.id)},format:{type:'string',enum:FORMATS},quantite:{type:'integer',minimum:1}},required:['article_id']}},
+  {type:'function',name:'ajouter_article',description:"Ajoute un article de la carte à la commande de la table.",parameters:{type:'object',properties:{article_id:{type:'string',enum:MENU.map(m=>m.id)},format:{type:'string',enum:FORMATS,description:'obligatoire pour une bière pression : 25, 33 ou 50 (cl)'},quantite:{type:'integer',minimum:1},remarque:{type:'string',description:'cuisson, sauce, sans oignon, allergie…'},pour:{type:'integer',minimum:0,description:'numéro du convive (1, 2, 3…) ; 0 pour ce qui est à partager'},suggestion_ia:{type:'boolean',description:"true si le client accepte une suggestion de l'assistant"}},required:['article_id']}},
+  {type:'function',name:'retirer_article',description:'Retire un article (ou une quantité) de la commande.',parameters:{type:'object',properties:{article_id:{type:'string',enum:MENU.map(m=>m.id)},format:{type:'string',enum:FORMATS},pour:{type:'integer',minimum:0},quantite:{type:'integer',minimum:1}},required:['article_id']}},
   {type:'function',name:'voir_commande',description:'Renvoie la commande actuelle de la table et son total.',parameters:{type:'object',properties:{}}},
-  {type:'function',name:'envoyer_commande',description:"Envoie la commande validée en cuisine (plats) et au bar (boissons). À n'appeler qu'après confirmation explicite du client.",parameters:{type:'object',properties:{}}}
+  {type:'function',name:'envoyer_commande',description:"Envoie ce qui a été validé en cuisine (plats) et au bar (boissons). On peut l'appeler plusieurs fois : d'abord l'apéritif, puis les plats, puis les desserts. À n'appeler qu'après confirmation explicite du client.",parameters:{type:'object',properties:{}}}
 ],
 resa:[
   {type:'function',name:'verifier_disponibilite',description:'Vérifie si une table est disponible.',parameters:{type:'object',properties:{date:{type:'string',description:'AAAA-MM-JJ'},heure:{type:'string',description:'HH:MM'},nombre_personnes:{type:'integer',minimum:1}},required:['date','heure','nombre_personnes']}},
@@ -562,8 +583,8 @@ resa:[
 function runTool(name,a){
   a=a||{};
   switch(name){
-    case 'ajouter_article': return addItem(a.article_id,a.quantite||1,a.remarque,a.suggestion_ia,a.format);
-    case 'retirer_article': return removeItem(a.article_id,a.quantite,a.format);
+    case 'ajouter_article': return addItem(a.article_id,a.quantite||1,a.remarque,a.suggestion_ia,a.format,a.pour);
+    case 'retirer_article': return removeItem(a.article_id,a.quantite,a.format,a.pour);
     case 'voir_commande': return summary();
     case 'envoyer_commande': return sendOrder();
     case 'verifier_disponibilite': return dispo(a);
@@ -639,22 +660,39 @@ class LiveCall{
 /* ================= Démo guidée (hors ligne, sans crédit) ================= */
 const SCRIPTS={
 table:[
-  ['client','Bonjour !'],
-  ['ia','Bonjour et bienvenue aux 3 Brasseurs ! Je suis l\'assistant IA de votre table. Vous avez fait votre choix, ou je vous conseille ?'],
-  ['client','On va prendre deux carbonades et un burger Ch\'ti mi.'],
-  ['tool','ajouter_article',{article_id:'carbonade',quantite:2}],
-  ['tool','ajouter_article',{article_id:'burger_chtimi',quantite:1}],
-  ['ia','C\'est noté : deux carbonades flamandes et un burger Ch\'ti mi. Avec la carbonade, notre Ambrée est l\'accord parfait : ses malts caramélisés, ses notes de pain grillé et de noisette répondent au pain d\'épices de la sauce. Je vous en sers ? En demi ou en pinte ?'],
-  ['client','Deux pintes d\'ambrée, et une blonde en 33 pour le burger.'],
-  ['tool','ajouter_article',{article_id:'ambree',format:'50',quantite:2,suggestion_ia:true}],
-  ['tool','ajouter_article',{article_id:'blonde',format:'33',quantite:1}],
-  ['ia','Parfait ! Et pour patienter, une assiette de charcuterie à partager, ça vous tente ?'],
-  ['client','Allez, vas-y.'],
-  ['tool','ajouter_article',{article_id:'assiette_charcuterie',quantite:1,suggestion_ia:true}],
-  ['ia','Je récapitule : deux carbonades, un burger Ch\'ti mi, deux pintes d\'ambrée, une blonde en 33 et une assiette de charcuterie. J\'envoie en cuisine ?'],
-  ['client','Oui, c\'est parfait.'],
+  ['ia','Bonjour messieurs dames, bienvenue aux 3 Brasseurs ! Je suis l\'assistant IA de votre table. Un petit apéritif pour commencer ? En ce moment, notre bière de Noël vient de sortir : pain d\'épices, écorce d\'orange… un vrai biscuit de Noël !'],
+  ['client','Moi je veux bien goûter la bière de Noël.'],
+  ['ia','Excellent choix ! En pinte, pour en profiter vraiment ?'],
+  ['client','Allez, une pinte.'],
+  ['tool','ajouter_article',{article_id:'noel',format:'50',quantite:1,pour:1,suggestion_ia:true}],
+  ['ia','C\'est noté ! Et pour vous, madame ?'],
+  ['client','Je ne sais pas trop, je n\'aime pas quand c\'est amer.'],
+  ['ia','Alors la Blanche de Lille est faite pour vous : beaucoup de blé, des notes de banane et de poire, toute douce, très peu d\'amertume. Un demi pour découvrir ?'],
+  ['client','Parfait, un demi.'],
+  ['tool','ajouter_article',{article_id:'blanche_lille',format:'25',quantite:1,pour:2,suggestion_ia:true}],
+  ['ia','Et pour monsieur ?'],
+  ['client','Une IPA en 33.'],
+  ['tool','ajouter_article',{article_id:'ipa',format:'33',quantite:1,pour:3}],
+  ['ia','Très bien ! Et à trois, je vous conseille une assiette de charcuterie à partager pour accompagner tout ça : coppa, porchetta, speck… Je vous la mets ?'],
+  ['client','Oui, vas-y.'],
+  ['tool','ajouter_article',{article_id:'assiette_charcuterie',quantite:1,pour:0,suggestion_ia:true}],
   ['tool','envoyer_commande',{}],
-  ['ia','C\'est parti en cuisine et au bar ! Les boissons arrivent tout de suite. Bon appétit !']
+  ['ia','Je lance l\'apéritif tout de suite ! Et pour la suite, on commence par qui ?'],
+  ['client','Pour moi, une carbonade.'],
+  ['tool','ajouter_article',{article_id:'carbonade',quantite:1,pour:1}],
+  ['ia','Ah, la carbonade, c\'est la star de la maison ! Pour vous, madame ?'],
+  ['client','La salade de chèvre chaud.'],
+  ['tool','ajouter_article',{article_id:'salade_chevre',quantite:1,pour:2}],
+  ['ia','Très bon choix, et elle va très bien avec votre blanche. Et pour monsieur ?'],
+  ['client','Une bavette, saignante.'],
+  ['tool','ajouter_article',{article_id:'bavette',quantite:1,pour:3,remarque:'saignante'}],
+  ['ia','Saignante, c\'est noté. Avec la bavette, je vous ajoute un os à moelle au sel de Guérande ? C\'est un régal.'],
+  ['client','Allez, oui !'],
+  ['tool','ajouter_article',{article_id:'supp_os_moelle',quantite:1,pour:3,suggestion_ia:true}],
+  ['ia','Je récapitule : une carbonade, une salade de chèvre chaud, et une bavette saignante avec son os à moelle. J\'envoie en cuisine ?'],
+  ['client','C\'est parfait.'],
+  ['tool','envoyer_commande',{}],
+  ['ia','C\'est parti ! Bon appétit messieurs dames. Et gardez une petite place : le Big\'fiterole vaut vraiment le détour !']
 ],
 resa:[
   ['ia','3 Brasseurs Valenciennes, bonjour ! Je suis l\'assistant IA du restaurant, je peux prendre votre réservation.'],
