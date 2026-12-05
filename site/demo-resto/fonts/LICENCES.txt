@@ -1,0 +1,9 @@
+Polices auto-hébergées (aucun appel à Google Fonts), toutes sous licence SIL Open Font License 1.1 :
+https://openfontlicense.org
+
+- UnifrakturMaguntia — J. "Mach" Wust
+- Playfair Display — Claus Eggers Sørensen
+- Oswald — Vernon Adams, Kalapi Gajjar, Cyreal
+- Old Standard TT — Alexey Kryukov
+
+Fichiers WOFF2 (sous-ensemble latin) issus des paquets @fontsource.
