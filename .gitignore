@@ -3,3 +3,5 @@ Thumbs.db
 *.log
 .env*
 tonio-deploy*
+# Configuration des démos écrite au déploiement (contient le PIN)
+site/*/config.js

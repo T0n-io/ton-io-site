@@ -69,6 +69,19 @@ jobs:
           # Les fichiers de .deploy-exclude sont exclus, donc jamais envoyés ni supprimés.
           rsync -az --delete --exclude-from=.deploy-exclude -e "$RSH" site/ "$CIBLE"
 
+      - name: Code PIN de la démo resto (fichier écrit sur le serveur, jamais dans le dépôt)
+        env:
+          RSH: ssh -i ~/.ssh/deploy -p ${{ secrets.SSH_PORT }}
+          HOTE: ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}
+          DOSSIER: ${{ vars.SITE_PATH || '~/public_html' }}
+          PIN: ${{ secrets.DEMO_N8N_PIN }}
+        run: |
+          # Toujours écrire le fichier (vide si pas de PIN), pour que la page ne charge jamais une page d'erreur à sa place.
+          [ -n "$PIN" ] || echo "::warning::Secret DEMO_N8N_PIN absent : la démo demandera le code dans ⚙︎."
+          jq -cn --arg pin "$PIN" 'if $pin == "" then {} else {pin:$pin} end' | sed 's/^/window.DEMO_CONFIG=/; s/$/;/' \
+            | $RSH "$HOTE" "cat > $DOSSIER/demo-resto/config.js.tmp && chmod 644 $DOSSIER/demo-resto/config.js.tmp && mv $DOSSIER/demo-resto/config.js.tmp $DOSSIER/demo-resto/config.js"
+          echo "Réglages de la démo resto écrits (PIN : $([ -n "$PIN" ] && echo oui || echo non))" | tee -a $GITHUB_STEP_SUMMARY
+
       - name: Vérifier que le site répond
         run: |
           for u in / /robots.txt /sitemap.xml; do
