@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Démo Ton.io Voice — 3 Brasseurs Valenciennes</title>
+<meta name="theme-color" content="#0B272B">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&family=Staatliches&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Charte 3 Brasseurs (couleurs et polices globales du site 3brasseurs.com) */
+  --rouge:#C2372E; --rouge-f:#a12c24; --bois:#0B272B; --bois2:#0f3338; --bois3:#16424a;
+  --creme:#F3EFE7; --papier:#ffffff; --sable:#FFEFD2; --ambre:#F8B82A; --ambre-c:#F8B82A; --vert:#4E7F31;
+  --ink:#262626; --mute:#54595F; --line:#e3dccf; --ardoise:#202020;
+  --titre:veneer,"Staatliches","Rubik",sans-serif; --texte:"Rubik",system-ui,sans-serif;
+  --r:14px;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{font:16px/1.45 var(--texte);background:var(--creme);color:var(--ink);-webkit-tap-highlight-color:transparent}
+button{font:inherit;cursor:pointer}
+.hidden{display:none!important}
+
+/* Barre du haut */
+.top{position:sticky;top:0;z-index:20;background:var(--bois);color:#fff;border-bottom:4px solid var(--rouge)}
+.top .in{display:flex;align-items:center;gap:14px;padding:10px max(14px,env(safe-area-inset-left));max-width:1400px;margin:0 auto}
+.logo{height:38px;width:auto;display:block}
+.wordmark{font:400 26px/1 var(--titre);text-transform:uppercase;letter-spacing:.02em;white-space:nowrap}
+.wordmark b{color:var(--rouge)}
+.lieu{font-size:13px;opacity:.85;line-height:1.2}
+.lieu b{display:block;font-size:15px;opacity:1}
+.badge{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:99px;padding:6px 10px;white-space:nowrap}
+.badge i{width:8px;height:8px;border-radius:50%;background:var(--ambre-c);display:inline-block}
+.gear{background:none;border:0;color:#fff;font-size:20px;padding:6px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:0 max(10px,env(safe-area-inset-left)) 10px;max-width:1400px;margin:0 auto;scrollbar-width:none}
+.tabs button{flex:none;border:1px solid rgba(255,255,255,.2);background:transparent;color:#fff;border-radius:99px;padding:9px 14px;font-weight:600;font-size:14px}
+.tabs button[aria-selected=true]{background:var(--rouge);border-color:var(--rouge)}
+
+main{max-width:1400px;margin:0 auto;padding:16px max(12px,env(safe-area-inset-left)) 40px}
+.grid{display:grid;gap:16px}
+@media(min-width:1100px){.grid.duo{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)}}
+.card{background:var(--papier);border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:0 10px 30px -22px rgba(40,20,10,.6)}
+.card h2{margin:0 0 4px;font:400 26px/1.05 var(--titre);text-transform:uppercase;letter-spacing:.01em}
+.card .sub{margin:0 0 12px;color:var(--mute);font-size:14px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+
+/* Assistant vocal */
+.voice{background:radial-gradient(120% 90% at 50% 0%,var(--bois3),var(--bois));color:#fff;border:0}
+.voice .sub{color:#cfe0df}
+.mic-wrap{display:flex;flex-direction:column;align-items:center;gap:10px;padding:8px 0 4px}
+.mic{width:116px;height:116px;border-radius:50%;border:0;background:var(--rouge);color:#fff;font-size:42px;box-shadow:0 0 0 0 rgba(196,22,28,.6);transition:transform .15s}
+.mic:active{transform:scale(.96)}
+.mic.live{background:var(--vert);animation:pulse 1.8s infinite}
+.mic.busy{background:var(--ambre)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(47,143,91,.6)}70%{box-shadow:0 0 0 22px rgba(47,143,91,0)}100%{box-shadow:0 0 0 0 rgba(47,143,91,0)}}
+.status{font-weight:600;min-height:1.4em;text-align:center}
+.modes{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.modes button{border:1px solid rgba(255,255,255,.25);background:transparent;color:#fff;border-radius:99px;padding:6px 12px;font-size:13px}
+.modes button[aria-pressed=true]{background:#fff;color:var(--bois)}
+.hint{font-size:12px;color:#b9cfcd;text-align:center}
+.chat{margin-top:12px;display:flex;flex-direction:column;gap:8px;max-height:300px;overflow-y:auto;padding:4px}
+.bub{max-width:88%;padding:9px 12px;border-radius:14px;font-size:14.5px;line-height:1.4}
+.bub.ia{align-self:flex-start;background:#fff;color:var(--ink);border-bottom-left-radius:4px}
+.bub.client{align-self:flex-end;background:var(--rouge);color:#fff;border-bottom-right-radius:4px}
+.bub.sys{align-self:center;background:rgba(255,255,255,.1);color:#e4efee;font-size:12.5px;border-radius:99px;padding:5px 12px}
+.who{display:block;font-size:11px;opacity:.65;margin-bottom:2px;font-weight:600}
+.meter{font-size:12px;color:#b9cfcd;text-align:center}
+
+/* Commande */
+.table-pick{display:flex;align-items:center;gap:8px}
+.table-pick select{font:inherit;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:#fff}
+.order{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.order li{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 11px;animation:pop .35s ease}
+@keyframes pop{from{transform:translateY(8px) scale(.98)}}
+.qty{font-weight:800;color:var(--rouge)}
+.name small{display:block;color:var(--mute);font-size:12.5px}
+.sugg{display:inline-block;margin-top:3px;font-size:11px;font-weight:700;color:#5a3d00;background:var(--ambre);border-radius:99px;padding:2px 8px}
+.price{font-weight:700;white-space:nowrap}
+.empty{color:var(--mute);font-style:italic;padding:10px 2px}
+.total{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:12px;border-top:2px dashed var(--line);font-size:18px;font-weight:700}
+.total span:last-child{font:400 28px/1 var(--titre);color:var(--rouge)}
+.btn{border:0;border-radius:12px;padding:11px 16px;font-weight:700}
+.btn.red{background:var(--rouge);color:#fff;text-transform:uppercase;letter-spacing:.03em}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.sent{margin-top:10px;background:#e7f4ec;color:#1f6b42;border-radius:12px;padding:10px 12px;font-weight:600}
+
+/* Carte */
+.menu-cats{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.menu-cats button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 12px;font-size:13px}
+.menu-cats button[aria-pressed=true]{background:var(--rouge);border-color:var(--rouge);color:#fff;border-color:var(--bois)}
+.menu{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+.dish{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;text-align:left}
+.dish b{display:block;font-size:14px;line-height:1.25}
+.dish span{color:var(--mute);font-size:13px}
+.dish:hover{border-color:var(--rouge)}
+.note{font-size:12px;color:var(--mute);margin-top:8px}
+
+/* Cuisine */
+.kds{background:var(--ardoise);color:#f3efe8;border:0}
+.kds .sub{color:#b9c3c1}
+.kds-cols{display:grid;gap:12px}
+@media(min-width:700px){.kds-cols{grid-template-columns:1fr 1fr}}
+.kds h3{margin:0 0 8px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#cfd8d6}
+.tickets{display:grid;gap:10px}
+.ticket{background:#fffdf7;color:var(--ink);border-radius:10px;padding:10px 12px;border-top:6px solid var(--rouge);box-shadow:0 8px 20px -12px #000}
+.ticket.fresh{animation:pop .4s ease}
+.ticket.bar{border-top-color:var(--ambre)}
+.ticket header span:first-child{font-family:var(--titre);font-weight:400;font-size:20px;text-transform:uppercase}
+.ticket.ready{opacity:.55;border-top-color:var(--vert)}
+.ticket header{display:flex;justify-content:space-between;align-items:baseline;font-weight:800}
+.ticket .t{font-variant-numeric:tabular-nums;font-size:13px;color:var(--mute);font-weight:700}
+.ticket ul{margin:6px 0;padding-left:0;list-style:none}
+.ticket li{padding:3px 0;border-bottom:1px dotted var(--line);font-size:15px}
+.ticket li em{display:block;color:var(--rouge);font-size:12.5px;font-style:normal;font-weight:700}
+.ticket .btn{width:100%;margin-top:6px;background:var(--bois);color:#fff;padding:8px}
+.kds .empty{color:#9fb0ad}
+
+/* Réservations */
+.resa{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.resa li{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;animation:pop .35s ease}
+.resa .h{font:400 24px/1 var(--titre);color:var(--rouge);text-align:center;min-width:64px}
+.resa .h small{display:block;font:600 11px/1.2 system-ui;color:var(--mute);margin-top:3px}
+.resa small{color:var(--mute)}
+.phone{max-width:420px;margin:0 auto}
+
+/* Résultats */
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px}
+.kpi b{display:block;font:400 32px/1.05 var(--titre);color:var(--rouge)}
+.kpi span{font-size:13px;color:var(--mute)}
+
+/* Réglages */
+dialog{border:0;border-radius:18px;padding:0;max-width:min(520px,94vw);width:100%}
+dialog::backdrop{background:rgba(20,10,5,.55)}
+.dlg{padding:18px}
+.dlg h3{margin:0 0 6px;font:400 26px var(--titre);text-transform:uppercase}
+.dlg label{display:grid;gap:4px;margin:10px 0;font-size:14px;font-weight:600}
+.dlg input,.dlg select{font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--line)}
+.dlg p{font-size:13px;color:var(--mute);margin:6px 0}
+.log{font:12px/1.4 ui-monospace,monospace;background:#111;color:#cde;max-height:160px;overflow:auto;padding:8px;border-radius:8px;white-space:pre-wrap}
+@media(max-width:440px){.lieu{display:none}}
+@media(max-width:600px){.lieu{font-size:12px}.lieu span{display:none}.badge{font-size:11px;padding:5px 8px}.badge .long{display:none}.logo{height:30px}.top .in{gap:10px}}
+footer{max-width:1400px;margin:0 auto;padding:0 16px 30px;color:var(--mute);font-size:12.5px;text-align:center}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="in">
+    <img class="logo" id="logo" src="https://www.3brasseurs.com/wp-content/uploads/2025/09/Logo-3-Brasseurs-Brasseurs-Blanc-1.png" alt="3 Brasseurs" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'wordmark',innerHTML:'<b>3</b> Brasseurs'}))">
+    <div class="lieu"><b>Valenciennes – Petite-Forêt</b><span>Assistant de salle et de réservation</span></div>
+    <span class="badge"><i></i>Démo<span class="long">&nbsp;Ton.io Voice</span></span>
+    <button class="gear" id="openSettings" aria-label="Réglages">⚙︎</button>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="table" aria-selected="true">🍺 Commande à table</button>
+    <button role="tab" data-tab="resa" aria-selected="false">📞 Réservation</button>
+    <button role="tab" data-tab="cuisine" aria-selected="false">👨‍🍳 Cuisine & bar</button>
+    <button role="tab" data-tab="stats" aria-selected="false">📊 Résultats</button>
+  </nav>
+</header>
+
+<main>
+  <!-- COMMANDE À TABLE -->
+  <section data-panel="table" class="grid duo">
+    <div class="grid">
+      <div class="card voice">
+        <div class="row" style="justify-content:space-between">
+          <div><h2>L'assistant de votre table</h2><p class="sub">Commandez à la voix, il conseille et envoie en cuisine.</p></div>
+          <div class="table-pick"><label for="tableSel" style="font-size:13px;color:#cfe0df">Table</label>
+            <select id="tableSel"></select></div>
+        </div>
+        <div class="voice-slot" data-mode="table"></div>
+      </div>
+      <div class="card">
+        <h2>Votre commande</h2>
+        <p class="sub" id="orderSub">Table 12</p>
+        <ul class="order" id="order"></ul>
+        <div class="total"><span>Total</span><span id="orderTotal">0,00 €</span></div>
+        <div class="row" style="margin-top:12px">
+          <button class="btn red" id="sendBtn">Envoyer en cuisine</button>
+          <button class="btn ghost" id="clearBtn">Vider</button>
+        </div>
+        <div id="sentMsg" class="sent hidden"></div>
+      </div>
+      <div class="card">
+        <h2>La carte</h2>
+        <p class="sub">Touchez un plat pour l'ajouter à la main (sans la voix).</p>
+        <div class="menu-cats" id="menuCats"></div>
+        <div class="menu" id="menu"></div>
+        <p class="note">Carte et prix indicatifs pour la démo, à remplacer par ceux du restaurant.</p>
+      </div>
+    </div>
+    <div class="kds-mirror"></div>
+  </section>
+
+  <!-- RÉSERVATION -->
+  <section data-panel="resa" class="grid duo hidden">
+    <div class="card voice phone">
+      <h2>📞 Appel entrant</h2>
+      <p class="sub">Le client appelle le restaurant : l'assistant décroche, vérifie les disponibilités et réserve.</p>
+      <div class="voice-slot" data-mode="resa"></div>
+    </div>
+    <div class="card">
+      <h2>Cahier de réservations</h2>
+      <p class="sub">Rempli automatiquement pendant l'appel.</p>
+      <ul class="resa" id="resaList"></ul>
+    </div>
+  </section>
+
+  <!-- CUISINE -->
+  <section data-panel="cuisine" class="hidden">
+    <div class="card kds" id="kds">
+      <div class="row" style="justify-content:space-between">
+        <div><h2>Écran cuisine & bar</h2><p class="sub">Les tickets arrivent dès que la commande est validée.</p></div>
+        <span class="badge" id="kdsClock">--:--</span>
+      </div>
+      <div class="kds-cols">
+        <div><h3>🍳 Cuisine</h3><div class="tickets" id="tkCuisine"></div></div>
+        <div><h3>🍺 Bar</h3><div class="tickets" id="tkBar"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RÉSULTATS -->
+  <section data-panel="stats" class="hidden">
+    <div class="card">
+      <h2>Ce que l'assistant a produit pendant la démo</h2>
+      <p class="sub">Calculé en direct à partir des commandes, réservations et appels de cette démo.</p>
+      <div class="kpis" id="kpis"></div>
+      <div class="row" style="margin-top:14px"><button class="btn ghost" id="resetAll">Réinitialiser la démo</button></div>
+    </div>
+  </section>
+</main>
+<footer>Démonstration privée réalisée par Ton.io (ton-io.com) pour le restaurant 3 Brasseurs de Valenciennes – Petite-Forêt. Assistant IA : il se présente toujours comme tel.</footer>
+
+<template id="voiceTpl">
+  <div class="mic-wrap">
+    <div class="modes"><button data-m="live" aria-pressed="true">Vraie voix IA</button><button data-m="guide" aria-pressed="false">Démo guidée</button></div>
+    <button class="mic" aria-label="Parler à l'assistant">🎙️</button>
+    <div class="status">Touchez pour parler</div>
+    <div class="meter"></div>
+    <div class="hint"></div>
+  </div>
+  <div class="chat" aria-live="polite"></div>
+</template>
+
+<dialog id="settings"><div class="dlg">
+  <h3>Réglages de la démo</h3>
+  <p>Enregistrés sur cet appareil uniquement. La clé OpenAI reste sur le serveur n8n, jamais dans cette page.</p>
+  <label>Adresse du webhook n8n<input id="sUrl" placeholder="https://…/webhook/demo-resto-session" autocomplete="off"></label>
+  <label>Code de la démo (PIN)<input id="sPin" type="password" autocomplete="off"></label>
+  <label>Modèle de réflexion (délégation)<input id="sBackend" placeholder="gpt-6-luna"></label>
+  <label>Voix<select id="sVoice"></select></label>
+  <label>Durée max d'un appel (minutes)<input id="sMax" type="number" min="1" max="15"></label>
+  <details><summary style="cursor:pointer;font-size:13px;color:var(--mute)">Journal technique</summary><div class="log" id="log"></div></details>
+  <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn ghost" id="sClose">Fermer</button><button class="btn red" id="sSave">Enregistrer</button></div>
+</div></dialog>
+
+<script>
+"use strict";
+/* ================= Données de la carte (indicatives) ================= */
+const MENU = [
+  {id:"pain_aille",cat:"apero",nom:"Pain aillé cheddar & mozzarella",prix:7.9},
+  {id:"panier_aperitif",cat:"apero",nom:"Panier apéritif",prix:12.9},
+  {id:"planche_charcuterie",cat:"apero",nom:"Planche de charcuterie",prix:14.9},
+  {id:"planche_mixte",cat:"apero",nom:"Planche mixte",prix:16.9},
+  {id:"carbonade",cat:"plat",nom:"Carbonade flamande",prix:18.9,accord:"brune"},
+  {id:"welsh",cat:"plat",nom:"Welsh",prix:17.9,accord:"blonde"},
+  {id:"welsh_bourgeois",cat:"plat",nom:"Welsh bourgeois",prix:19.9,accord:"blonde"},
+  {id:"choucroute",cat:"plat",nom:"Choucroute 3 Brasseurs",prix:20.9,accord:"blanche"},
+  {id:"jarret",cat:"plat",nom:"Jarret de porc",prix:22.9,accord:"ambree"},
+  {id:"ribs",cat:"plat",nom:"Rib's",prix:21.9,accord:"ambree"},
+  {id:"os_moelle",cat:"plat",nom:"Os à moelle",prix:16.9,accord:"brune"},
+  {id:"flammekueche",cat:"plat",nom:"Flammekueche généreuse",prix:14.5,accord:"blanche"},
+  {id:"poutine",cat:"plat",nom:"La Poutine",prix:14.9,accord:"blonde"},
+  {id:"burger_country",cat:"burger",nom:"Burger Country",prix:17.9,accord:"ipa"},
+  {id:"burger_chtimi",cat:"burger",nom:"Burger Ch'ti mi",prix:18.5,accord:"ambree"},
+  {id:"burger_big_ben",cat:"burger",nom:"Burger Big Ben",prix:18.9,accord:"ipa"},
+  {id:"salade_caesar",cat:"salade",nom:"Salade Caesar",prix:15.9,accord:"blanche"},
+  {id:"salade_chevre",cat:"salade",nom:"Salade de chèvre chaud",prix:15.9,accord:"blanche"},
+  {id:"bigfiteroles",cat:"dessert",nom:"Big'Fiteroles",prix:8.9},
+  {id:"ile_flottante",cat:"dessert",nom:"Méga île flottante",prix:7.9},
+  {id:"chtiramisu",cat:"dessert",nom:"Ch'tiramisu",prix:7.9},
+  {id:"blonde",cat:"biere",nom:"Blonde maison 50 cl",prix:7.5},
+  {id:"blanche",cat:"biere",nom:"Blanche maison 50 cl",prix:7.5},
+  {id:"ambree",cat:"biere",nom:"Ambrée maison 50 cl",prix:7.5},
+  {id:"brune",cat:"biere",nom:"Brune maison 50 cl",prix:7.5},
+  {id:"ipa",cat:"biere",nom:"IPA maison 50 cl",prix:7.9},
+  {id:"biere_noel",cat:"biere",nom:"Bière de Noël 50 cl (bière du mois)",prix:7.9},
+  {id:"degustation",cat:"biere",nom:"Palette dégustation 4 bières maison",prix:9.9},
+  {id:"soft",cat:"boisson",nom:"Soda 33 cl",prix:4.2},
+  {id:"eau",cat:"boisson",nom:"Eau gazeuse 1 L",prix:5.5},
+  {id:"cafe",cat:"boisson",nom:"Café",prix:2.5}
+];
+const CATS = {apero:"Apéro à partager",plat:"Plats",burger:"Burgers",salade:"Salades",dessert:"Desserts",biere:"Bières maison",boisson:"Boissons"};
+const BAR_CATS = new Set(["biere","boisson"]);
+const byId = Object.fromEntries(MENU.map(m=>[m.id,m]));
+const VOICES = ['marin','cedar','coral','sage','shimmer','alloy','ash','ballad','verse','vesper','willow','quartz','tempo'];
+const eur = n => n.toLocaleString('fr-FR',{style:'currency',currency:'EUR'});
+const $ = s => document.querySelector(s);
+
+/* ================= Stockage local (sans erreur bloquante) ================= */
+const store = {
+  get(k,d){try{const v=localStorage.getItem('tonio_resto_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
+  set(k,v){try{localStorage.setItem('tonio_resto_'+k,JSON.stringify(v))}catch(e){}}
+};
+const cfg = Object.assign({url:'',pin:'',backend:'gpt-6-luna',voice:'marin',max:6}, store.get('cfg',{}));
+const S = Object.assign({table:12, carts:{}, tickets:[], resas:[], calls:0, secondes:0, nextTicket:101}, store.get('state',{}));
+const save = () => store.set('state',S);
+const log = (...a) => { const el=$('#log'); if(el){ el.textContent += new Date().toLocaleTimeString('fr-FR')+' '+a.map(x=>typeof x==='string'?x:JSON.stringify(x)).join(' ')+'\n'; el.scrollTop=1e9; } console.log(...a); };
+
+/* ================= Onglets ================= */
+const tabs=[...document.querySelectorAll('.tabs button')];
+function showTab(t){
+  tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
+  document.querySelectorAll('[data-panel]').forEach(p=>p.classList.toggle('hidden',p.dataset.panel!==t));
+  placeKds(t);
+}
+tabs.forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+// Sur grand écran, la cuisine s'affiche à côté de la commande
+function placeKds(t){
+  const kds=$('#kds'), wide=matchMedia('(min-width:1100px)').matches;
+  if(t==='table' && wide) document.querySelector('.kds-mirror').appendChild(kds);
+  else document.querySelector('[data-panel=cuisine]').appendChild(kds);
+}
+addEventListener('resize',()=>placeKds(tabs.find(b=>b.getAttribute('aria-selected')==='true').dataset.tab));
+
+/* ================= Commande ================= */
+const tableSel=$('#tableSel');
+for(let i=1;i<=30;i++){const o=document.createElement('option');o.value=i;o.textContent=i;tableSel.appendChild(o)}
+tableSel.value=S.table;
+tableSel.addEventListener('change',()=>{S.table=+tableSel.value;save();renderOrder()});
+const cart = () => (S.carts[S.table] ||= []);
+
+function addItem(id,q=1,remarque='',sugg=false){
+  const m=byId[id]; if(!m) return {ok:false,erreur:`article inconnu : ${id}`};
+  q=Math.max(1,Math.round(+q||1));
+  const c=cart(); const l=c.find(x=>x.id===id && (x.remarque||'')===(remarque||''));
+  if(l){l.q+=q; if(sugg) l.sugg=true} else c.push({id,q,remarque:remarque||'',sugg:!!sugg});
+  save(); renderOrder(); flashSent(false);
+  return {ok:true,ajoute:`${q} × ${m.nom}`,total_commande:+total().toFixed(2)};
+}
+function removeItem(id,q){
+  const c=cart(); const i=c.findIndex(x=>x.id===id); if(i<0) return {ok:false,erreur:"cet article n'est pas dans la commande"};
+  const n=q?Math.round(+q):c[i].q; c[i].q-=n; if(c[i].q<=0) c.splice(i,1);
+  save(); renderOrder(); return {ok:true,total_commande:+total().toFixed(2)};
+}
+const total = () => cart().reduce((s,l)=>s+byId[l.id].prix*l.q,0);
+function summary(){return {table:S.table,lignes:cart().map(l=>({article_id:l.id,nom:byId[l.id].nom,quantite:l.q,remarque:l.remarque||undefined,prix_unitaire:byId[l.id].prix})),total:+total().toFixed(2)}}
+function sendOrder(){
+  const c=cart(); if(!c.length) return {ok:false,erreur:'la commande est vide'};
+  const now=Date.now(), num=S.nextTicket++;
+  const food=c.filter(l=>!BAR_CATS.has(byId[l.id].cat)), drinks=c.filter(l=>BAR_CATS.has(byId[l.id].cat));
+  if(food.length) S.tickets.push({num,poste:'cuisine',table:S.table,t:now,lignes:food,ready:false});
+  if(drinks.length) S.tickets.push({num,poste:'bar',table:S.table,t:now,lignes:drinks,ready:false});
+  const montant=total(), suggCA=c.filter(l=>l.sugg).reduce((s,l)=>s+byId[l.id].prix*l.q,0);
+  (S.ventes ||= []).push({table:S.table,montant,suggCA,suggN:c.filter(l=>l.sugg).reduce((s,l)=>s+l.q,0),t:now});
+  S.carts[S.table]=[]; save(); renderOrder(); renderKds(); renderStats(); flashSent(true,num);
+  return {ok:true,ticket:num,envoye_cuisine:food.length>0,envoye_bar:drinks.length>0,montant:+montant.toFixed(2)};
+}
+function flashSent(on,num){const el=$('#sentMsg'); el.classList.toggle('hidden',!on); if(on) el.textContent=`✅ Ticket n°${num} envoyé en cuisine et au bar — table ${S.table}`}
+function renderOrder(){
+  $('#orderSub').textContent='Table '+S.table;
+  const ul=$('#order'); ul.innerHTML='';
+  const c=cart();
+  if(!c.length){ul.innerHTML='<li class="empty" style="display:block;border:0;background:none">Aucun article pour le moment.</li>'}
+  c.forEach(l=>{const m=byId[l.id];const li=document.createElement('li');
+    li.innerHTML=`<span class="qty">${l.q}×</span><span class="name">${m.nom}${l.remarque?`<small>${esc(l.remarque)}</small>`:''}${l.sugg?'<br><span class="sugg">✨ conseillé par l\'assistant</span>':''}</span><span class="price">${eur(m.prix*l.q)}</span>`;
+    li.addEventListener('click',()=>removeItem(l.id,1)); li.title='Toucher pour retirer 1';
+    ul.appendChild(li)});
+  $('#orderTotal').textContent=eur(total());
+}
+const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+$('#sendBtn').addEventListener('click',()=>sendOrder());
+$('#clearBtn').addEventListener('click',()=>{S.carts[S.table]=[];save();renderOrder()});
+
+/* Carte manuelle */
+let curCat='plat';
+function renderMenu(){
+  const cats=$('#menuCats'); cats.innerHTML='';
+  Object.entries(CATS).forEach(([k,v])=>{const b=document.createElement('button');b.textContent=v;b.setAttribute('aria-pressed',k===curCat);b.onclick=()=>{curCat=k;renderMenu()};cats.appendChild(b)});
+  const g=$('#menu'); g.innerHTML='';
+  MENU.filter(m=>m.cat===curCat).forEach(m=>{const b=document.createElement('button');b.className='dish';b.innerHTML=`<b>${m.nom}</b><span>${eur(m.prix)}</span>`;b.onclick=()=>addItem(m.id,1);g.appendChild(b)});
+}
+
+/* ================= Cuisine ================= */
+function renderKds(){
+  const mk=(poste,el)=>{el.innerHTML='';const list=S.tickets.filter(t=>t.poste===poste).sort((a,b)=>a.ready-b.ready||a.t-b.t);
+    if(!list.length){el.innerHTML='<div class="empty">En attente de commandes…</div>';return}
+    list.forEach(t=>{const d=document.createElement('div');d.className='ticket '+(poste==='bar'?'bar ':'')+(t.ready?'ready':'')+(Date.now()-t.t<1500?' fresh':'');
+      d.innerHTML=`<header><span>Table ${t.table} · n°${t.num}</span><span class="t" data-t="${t.t}"></span></header><ul>${t.lignes.map(l=>`<li><b>${l.q}×</b> ${byId[l.id].nom}${l.remarque?`<em>⚠︎ ${esc(l.remarque)}</em>`:''}</li>`).join('')}</ul>${t.ready?'<div style="font-weight:700;color:var(--vert)">✓ Prêt — envoyé en salle</div>':'<button class="btn">Marquer prêt</button>'}`;
+      const b=d.querySelector('button'); if(b) b.onclick=()=>{t.ready=true;save();renderKds()};
+      el.appendChild(d)});
+    tick();};
+  mk('cuisine',$('#tkCuisine')); mk('bar',$('#tkBar'));
+}
+function tick(){
+  const now=Date.now();
+  document.querySelectorAll('.ticket .t').forEach(s=>{const sec=Math.floor((now-+s.dataset.t)/1000);s.textContent=`${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`});
+  $('#kdsClock').textContent=new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+}
+setInterval(tick,1000);
+
+/* ================= Réservations ================= */
+const JOURS=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
+function parseDate(d){const x=new Date(d+'T12:00:00');return isNaN(x)?null:x}
+function dispo({date,heure,nombre_personnes}){
+  const d=parseDate(date); if(!d) return {ok:false,erreur:'date invalide, format attendu AAAA-MM-JJ'};
+  const n=+nombre_personnes||2; const [h,mi]=String(heure||'').split(':').map(Number);
+  if(isNaN(h)) return {ok:false,erreur:'heure invalide, format attendu HH:MM'};
+  const minutes=h*60+(mi||0);
+  const service = (minutes>=11*60+45 && minutes<=14*60) || (minutes>=18*60+30 && minutes<=22*60);
+  if(!service) return {ok:true,disponible:false,raison:'en dehors des services (12h-14h et 18h30-22h)',propositions:['12:00','12:30','19:00','19:30','20:30']};
+  if(n>14) return {ok:true,disponible:false,raison:'groupe de plus de 14 personnes : le responsable rappelle pour organiser',propositions:[]};
+  const weekend=[5,6].includes(d.getDay());
+  if(weekend && heure==='20:00' && n>=4) return {ok:true,disponible:false,raison:'complet à 20h00 pour ce nombre de personnes',propositions:['19:30','21:00']};
+  const deja=S.resas.filter(r=>r.date===date&&r.heure===heure).reduce((s,r)=>s+r.n,0);
+  if(deja+n>40) return {ok:true,disponible:false,raison:'complet sur ce créneau',propositions:['19:30','21:00']};
+  return {ok:true,disponible:true,jour:JOURS[d.getDay()],date,heure,nombre_personnes:n};
+}
+function reserver(a){
+  const v=dispo(a); if(!v.ok||!v.disponible) return Object.assign({ok:false},v);
+  const r={id:'R'+Math.floor(1000+Math.random()*9000),nom:a.nom||'Client',n:+a.nombre_personnes||2,date:a.date,heure:a.heure,tel:a.telephone||'',remarque:a.remarque||'',t:Date.now()};
+  S.resas.push(r); save(); renderResas(); renderStats();
+  return {ok:true,confirmation:r.id,resume:`${r.n} personnes au nom de ${r.nom}, ${v.jour} ${r.date} à ${r.heure}`,sms:'un SMS de confirmation sera envoyé (simulé dans cette démo)'};
+}
+function renderResas(){
+  const ul=$('#resaList'); ul.innerHTML='';
+  if(!S.resas.length){ul.innerHTML='<li class="empty" style="display:block;border:0;background:none">Aucune réservation pour le moment.</li>';return}
+  [...S.resas].sort((a,b)=>(a.date+a.heure).localeCompare(b.date+b.heure)).forEach(r=>{const d=parseDate(r.date);const li=document.createElement('li');
+    li.innerHTML=`<div class="h">${r.heure}<small>${d?JOURS[d.getDay()]+' '+d.getDate()+'/'+(d.getMonth()+1):r.date}</small></div><div><b>${esc(r.nom)}</b> · ${r.n} pers.<br><small>${r.tel?esc(r.tel)+' · ':''}${r.remarque?esc(r.remarque)+' · ':''}réf. ${r.id} · SMS envoyé</small></div>`;ul.appendChild(li)});
+}
+
+/* ================= Résultats ================= */
+function renderStats(){
+  const v=S.ventes||[]; const ca=v.reduce((s,x)=>s+x.montant,0), sca=v.reduce((s,x)=>s+x.suggCA,0), sn=v.reduce((s,x)=>s+x.suggN,0);
+  const cout=(S.secondes/60)*0.05 + S.calls*0.0125;
+  const k=[[v.length,'commandes envoyées en cuisine'],[eur(v.length?ca/v.length:0),'panier moyen par table'],[sn,'articles ajoutés sur conseil de l\'assistant'],[eur(sca),'chiffre d\'affaires additionnel'],[S.resas.length,'réservations prises'],[S.resas.reduce((s,r)=>s+r.n,0),'couverts réservés'],[S.calls,'conversations avec l\'assistant'],[eur(cout*0.92),'coût IA estimé de la démo (voix)']];
+  $('#kpis').innerHTML=k.map(([b,s])=>`<div class="kpi"><b>${b}</b><span>${s}</span></div>`).join('');
+}
+$('#resetAll').addEventListener('click',()=>{if(!confirm('Effacer commandes, tickets et réservations de la démo ?'))return;Object.assign(S,{carts:{},tickets:[],resas:[],ventes:[],calls:0,secondes:0,nextTicket:101});save();renderAll()});
+
+/* ================= Consignes de l'IA ================= */
+const today=()=>{const d=new Date();return `${JOURS[d.getDay()]} ${d.toLocaleDateString('fr-FR')} (ISO ${d.toISOString().slice(0,10)}), il est ${d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}`};
+const carteTxt=()=>Object.entries(CATS).map(([k,v])=>`${v} : `+MENU.filter(m=>m.cat===k).map(m=>`${m.nom} [${m.id}] ${m.prix.toFixed(2).replace('.',',')} €${m.accord?` (accord conseillé : ${byId[m.accord].nom})`:''}`).join(' ; ')).join('\n');
+
+const LIVE = {
+table:()=>`Tu es l'assistant vocal de salle du restaurant 3 Brasseurs de Valenciennes – Petite-Forêt, une brasserie chaleureuse avec bières brassées sur place. Tu es une IA et tu le dis dès ta première phrase, simplement (« Bonjour, je suis l'assistant IA de votre table »). Tu parles français, avec chaleur et bonne humeur, en phrases courtes, une question à la fois, comme un bon serveur de brasserie du Nord. Table actuelle : ${S.table}. Nous sommes ${today()}.
+Ton rôle : conseiller et prendre la commande. Tu connais la carte ci-dessous et tu peux en parler librement.
+Dès que le client veut ajouter, retirer, modifier un article, connaître sa commande ou la valider, délègue la tâche : c'est la délégation qui inscrit vraiment la commande. Ne dis jamais qu'un article est noté avant le retour de la délégation.
+Ventes additionnelles, avec naturel et jamais d'insistance : propose la bière maison qui s'accorde avec le plat, une planche à partager quand ils sont plusieurs et n'ont pas d'apéro, la palette dégustation à qui hésite sur la bière, un dessert ou un café en fin de commande. Une seule suggestion à la fois ; si le client dit non, tu n'insistes pas.
+Avant d'envoyer en cuisine, récapitule brièvement et demande la confirmation ; après confirmation, délègue l'envoi.
+Si on te demande quelque chose que tu ne sais pas (allergènes précis, plat absent de la carte), dis que tu préviens un serveur.
+Carte (prix indicatifs) :
+${carteTxt()}`,
+resa:()=>`Tu es l'assistant téléphonique du restaurant 3 Brasseurs de Valenciennes – Petite-Forêt. Tu décroches un appel entrant. Ta première phrase : « 3 Brasseurs Valenciennes, bonjour ! Je suis l'assistant IA du restaurant, je peux prendre votre réservation. » Tu parles français, chaleureux, phrases courtes, une question à la fois. Nous sommes ${today()}.
+Tu demandes : le jour, l'heure, le nombre de personnes, le nom, et un numéro de téléphone pour le SMS de confirmation. Tu reformules les dates relatives (« samedi prochain ») en date précise.
+Pour vérifier une disponibilité et pour enregistrer la réservation, délègue la tâche : c'est la délégation qui consulte et remplit le cahier. Ne confirme jamais une réservation avant le retour de la délégation.
+Services : midi de 12h à 14h, soir de 18h30 à 22h. Si c'est complet, propose les créneaux proposés par la délégation. Tu peux répondre aux questions simples (bières brassées sur place, bière de Noël du mois, carte brasserie). Pour un groupe de plus de 14 personnes, tu notes les coordonnées et annonces que le responsable rappelle.
+Termine en rappelant le récapitulatif et le SMS de confirmation, puis souhaite une bonne journée.`
+};
+const BACK = {
+table:()=>`Tu gères la commande de la table ${S.table} du restaurant 3 Brasseurs Valenciennes. Utilise UNIQUEMENT les outils pour modifier ou consulter la commande, avec les identifiants entre crochets de la carte. Quantité par défaut : 1. Si un article n'existe pas, dis-le et propose le plus proche. Mets suggestion_ia à true uniquement quand le client accepte un article que l'assistant vient de lui suggérer. N'envoie en cuisine (envoyer_commande) qu'après une confirmation explicite du client. Réponds ensuite en une ou deux phrases courtes et naturelles, à dire à voix haute, en français, sans lister les identifiants ni les prix sauf si on te les demande ; tu peux glisser UNE suggestion pertinente (accord bière, planche, dessert, café) si elle n'a pas déjà été refusée.
+Carte :
+${carteTxt()}`,
+resa:()=>`Tu gères le cahier de réservations du restaurant 3 Brasseurs Valenciennes. Nous sommes ${today()}. Convertis toute date en AAAA-MM-JJ et toute heure en HH:MM. Utilise d'abord verifier_disponibilite, puis creer_reservation seulement quand tu as : date, heure, nombre de personnes, nom (le téléphone est souhaité). Réponds en une ou deux phrases courtes, à dire à voix haute, en français.`
+};
+const TOOLS = {
+table:[
+  {type:'function',name:'ajouter_article',description:"Ajoute un article de la carte à la commande de la table.",parameters:{type:'object',properties:{article_id:{type:'string',enum:MENU.map(m=>m.id)},quantite:{type:'integer',minimum:1},remarque:{type:'string',description:'cuisson, sans oignon, allergie…'},suggestion_ia:{type:'boolean',description:"true si le client accepte une suggestion de l'assistant"}},required:['article_id']}},
+  {type:'function',name:'retirer_article',description:'Retire un article (ou une quantité) de la commande.',parameters:{type:'object',properties:{article_id:{type:'string',enum:MENU.map(m=>m.id)},quantite:{type:'integer',minimum:1}},required:['article_id']}},
+  {type:'function',name:'voir_commande',description:'Renvoie la commande actuelle de la table et son total.',parameters:{type:'object',properties:{}}},
+  {type:'function',name:'envoyer_commande',description:"Envoie la commande validée en cuisine (plats) et au bar (boissons). À n'appeler qu'après confirmation explicite du client.",parameters:{type:'object',properties:{}}}
+],
+resa:[
+  {type:'function',name:'verifier_disponibilite',description:'Vérifie si une table est disponible.',parameters:{type:'object',properties:{date:{type:'string',description:'AAAA-MM-JJ'},heure:{type:'string',description:'HH:MM'},nombre_personnes:{type:'integer',minimum:1}},required:['date','heure','nombre_personnes']}},
+  {type:'function',name:'creer_reservation',description:'Enregistre la réservation dans le cahier et envoie le SMS de confirmation.',parameters:{type:'object',properties:{nom:{type:'string'},nombre_personnes:{type:'integer',minimum:1},date:{type:'string'},heure:{type:'string'},telephone:{type:'string'},remarque:{type:'string'}},required:['nom','nombre_personnes','date','heure']}}
+]};
+function runTool(name,a){
+  a=a||{};
+  switch(name){
+    case 'ajouter_article': return addItem(a.article_id,a.quantite||1,a.remarque,a.suggestion_ia);
+    case 'retirer_article': return removeItem(a.article_id,a.quantite);
+    case 'voir_commande': return summary();
+    case 'envoyer_commande': return sendOrder();
+    case 'verifier_disponibilite': return dispo(a);
+    case 'creer_reservation': return reserver(a);
+    default: return {ok:false,erreur:'outil inconnu'};
+  }
+}
+
+/* ================= Voix : session GPT-Live en WebRTC ================= */
+class LiveCall{
+  constructor(ui,mode){this.ui=ui;this.mode=mode;this.pending=false;this.lastWho=null;this.t0=0}
+  async start(){
+    if(!cfg.url||!cfg.pin){this.ui.status('Réglages manquants : ⚙︎ en haut à droite');openSettings();return}
+    this.ui.state('busy');this.ui.status('Connexion…');
+    try{
+      this.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});
+      const pc=this.pc=new RTCPeerConnection();
+      this.audio=new Audio();this.audio.autoplay=true;
+      pc.ontrack=e=>{this.audio.srcObject=e.streams[0]};
+      this.stream.getTracks().forEach(t=>pc.addTrack(t,this.stream));
+      const dc=this.dc=pc.createDataChannel('oai-events');
+      dc.onmessage=e=>{try{this.onEvent(JSON.parse(e.data))}catch(err){log('msg illisible',e.data)}};
+      dc.onclose=()=>this.cleanup();
+      await pc.setLocalDescription(await pc.createOffer());
+      await new Promise(r=>{if(pc.iceGatheringState==='complete')return r();const f=()=>{if(pc.iceGatheringState==='complete'){pc.removeEventListener('icegatheringstatechange',f);r()}};pc.addEventListener('icegatheringstatechange',f);setTimeout(r,2500)});
+      const session={model:'gpt-live-1.1',instructions:LIVE[this.mode](),audio:{output:{voice:cfg.voice||'marin'}},
+        delegation:{type:'responses',responses:{model:cfg.backend||'gpt-6-luna',instructions:BACK[this.mode](),tools:TOOLS[this.mode],tool_choice:'auto',parallel_tool_calls:true,reasoning:{effort:'low'}}}};
+      const res=await fetch(cfg.url,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({pin:cfg.pin,mode:this.mode,sdp:pc.localDescription.sdp,session})});
+      const txt=await res.text(); let data; try{data=JSON.parse(txt)}catch(e){data=null}
+      if(!res.ok||!data||!data.transport||!data.transport.sdp){log('réponse serveur',res.status,txt.slice(0,600));throw new Error('Le serveur a refusé ('+res.status+')')}
+      log('session',data.session&&data.session.id);
+      await pc.setRemoteDescription({type:'answer',sdp:data.transport.sdp});
+      S.calls++;save();this.t0=Date.now();
+      this.timer=setInterval(()=>{const s=Math.floor((Date.now()-this.t0)/1000);this.ui.meter(`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')} · environ ${(s/60*0.05).toFixed(2).replace('.',',')} $`);if(s>=(cfg.max||6)*60)this.stop('Durée maximale atteinte')},1000);
+    }catch(err){log('erreur',String(err));this.ui.status('⚠︎ '+(err.message||err));this.cleanup(true)}
+  }
+  send(o){if(this.dc&&this.dc.readyState==='open'){this.dc.send(JSON.stringify(o));log('→',o.type)}}
+  onEvent(ev){
+    switch(ev.type){
+      case 'session.started': this.ui.state('live');this.ui.status('À l\'écoute — parlez normalement');this.ui.hint('Dites par exemple « Bonjour ! »');break;
+      case 'session.input_transcript.delta': this.say('client',ev.delta);break;
+      case 'session.output_transcript.delta': this.say('ia',ev.delta);break;
+      case 'session.delegation.created': this.ui.sys('⚙︎ l\'assistant inscrit la demande…');break;
+      case 'response.event': this.onResp(ev.event||{});break;
+      case 'error': log('erreur IA',ev.error||ev);this.ui.sys('⚠︎ '+((ev.error&&ev.error.message)||'erreur'));break;
+      case 'session.closed': this.cleanup();break;
+      default: if(!/delta|usage/.test(ev.type)) log('←',ev.type);
+    }
+  }
+  onResp(e){
+    if(e.type==='response.output_item.done'&&e.item&&e.item.type==='function_call'){
+      let args={};try{args=JSON.parse(e.item.arguments||'{}')}catch(_){}
+      const out=runTool(e.item.name,args);log('outil',e.item.name,args,out);
+      this.send({type:'response.item.create',item:{type:'function_call_output',call_id:e.item.call_id,output:JSON.stringify(out)}});
+      this.pending=true;
+    }else if((e.type==='response.completed'||e.type==='response.done'||e.type==='response.incomplete')&&this.pending){
+      this.pending=false;this.send({type:'response.create'});
+    }else if(e.type==='response.failed'||e.type==='error'){log('délégation',e)}
+  }
+  say(who,txt){if(!txt)return;if(this.lastWho!==who){this.cur=this.ui.bubble(who,'');this.lastWho=who}this.cur.append(txt);this.ui.scroll()}
+  stop(reason){if(reason)this.ui.sys(reason);this.send({type:'session.close'});setTimeout(()=>this.cleanup(),2500)}
+  cleanup(err){
+    if(this.done)return;this.done=true;
+    if(this.t0){S.secondes+=Math.round((Date.now()-this.t0)/1000);save();renderStats()}
+    clearInterval(this.timer);
+    try{this.dc&&this.dc.close()}catch(_){};try{this.pc&&this.pc.close()}catch(_){}
+    this.stream&&this.stream.getTracks().forEach(t=>t.stop());
+    this.ui.state('idle');if(!err)this.ui.status('Conversation terminée — touchez pour recommencer');
+    this.ui.onEnd&&this.ui.onEnd();
+  }
+}
+
+/* ================= Démo guidée (hors ligne, sans crédit) ================= */
+const SCRIPTS={
+table:[
+  ['client','Bonjour !'],
+  ['ia','Bonjour et bienvenue aux 3 Brasseurs ! Je suis l\'assistant IA de votre table. Vous avez fait votre choix, ou je vous conseille ?'],
+  ['client','On va prendre deux carbonades et un burger Ch\'ti mi.'],
+  ['tool','ajouter_article',{article_id:'carbonade',quantite:2}],
+  ['tool','ajouter_article',{article_id:'burger_chtimi',quantite:1}],
+  ['ia','C\'est noté : deux carbonades flamandes et un burger Ch\'ti mi. Avec la carbonade, notre brune maison est un accord parfait. Je vous en mets ?'],
+  ['client','Ah oui, deux brunes, et une ambrée pour le burger.'],
+  ['tool','ajouter_article',{article_id:'brune',quantite:2,suggestion_ia:true}],
+  ['tool','ajouter_article',{article_id:'ambree',quantite:1}],
+  ['ia','Parfait ! Et pour patienter, une planche mixte à partager, ça vous tente ?'],
+  ['client','Allez, vas-y.'],
+  ['tool','ajouter_article',{article_id:'planche_mixte',quantite:1,suggestion_ia:true}],
+  ['ia','Je récapitule : deux carbonades, un burger Ch\'ti mi, deux brunes, une ambrée et une planche mixte. J\'envoie en cuisine ?'],
+  ['client','Oui, c\'est parfait.'],
+  ['tool','envoyer_commande',{}],
+  ['ia','C\'est parti en cuisine et au bar ! Les boissons arrivent tout de suite. Bon appétit !']
+],
+resa:[
+  ['ia','3 Brasseurs Valenciennes, bonjour ! Je suis l\'assistant IA du restaurant, je peux prendre votre réservation.'],
+  ['client','Bonjour, je voudrais réserver pour samedi soir, vingt heures, pour six personnes.'],
+  ['tool','verifier_disponibilite',{date:nextDay(6),heure:'20:00',nombre_personnes:6}],
+  ['ia','Samedi à vingt heures, nous sommes complets pour six personnes. Je peux vous proposer dix-neuf heures trente ou vingt et une heures.'],
+  ['client','Dix-neuf heures trente, c\'est très bien.'],
+  ['tool','verifier_disponibilite',{date:nextDay(6),heure:'19:30',nombre_personnes:6}],
+  ['ia','C\'est disponible ! À quel nom, et quel numéro pour le SMS de confirmation ?'],
+  ['client','Au nom de Martin, au zéro six, douze, trente-quatre, cinquante-six, soixante-dix-huit. C\'est pour un anniversaire.'],
+  ['tool','creer_reservation',{nom:'Martin',nombre_personnes:6,date:nextDay(6),heure:'19:30',telephone:'06 12 34 56 78',remarque:'anniversaire'}],
+  ['ia','C\'est réservé : six personnes au nom de Martin, samedi à dix-neuf heures trente, pour un anniversaire. Vous recevez la confirmation par SMS. Belle journée !']
+]};
+function nextDay(dow){const d=new Date();d.setDate(d.getDate()+((dow-d.getDay()+7)%7||7));return d.toISOString().slice(0,10)}
+class GuidedCall{
+  constructor(ui,mode){this.ui=ui;this.mode=mode;this.stopFlag=false}
+  speak(t,who){return new Promise(res=>{let fin=false;const r=()=>{if(!fin){fin=true;res()}};setTimeout(r,Math.max(2500,t.length*95));try{if(!('speechSynthesis' in window))return setTimeout(r,Math.max(1200,t.length*45));const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';u.rate=who==='ia'?1.05:1.1;u.pitch=who==='ia'?1:.8;const vs=speechSynthesis.getVoices().filter(v=>/^fr/i.test(v.lang));if(vs.length)u.voice=who==='ia'?vs[0]:(vs[1]||vs[0]);u.onend=r;u.onerror=r;speechSynthesis.speak(u)}catch(e){setTimeout(r,1500)}})}
+  async start(){
+    this.ui.state('live');this.ui.status('Démo guidée en cours…');this.ui.hint('Scénario rejoué sans connexion ni crédit');
+    for(const step of SCRIPTS[this.mode]){
+      if(this.stopFlag)break;
+      if(step[0]==='tool'){this.ui.sys('⚙︎ '+step[1].replace('_',' '));runTool(step[1],step[2]);await sleep(600);continue}
+      const b=this.ui.bubble(step[0],step[1]);this.ui.scroll();await this.speak(step[1],step[0]);await sleep(350);
+    }
+    this.ui.state('idle');this.ui.status('Démo terminée — touchez pour recommencer');this.ui.onEnd&&this.ui.onEnd();
+  }
+  stop(){this.stopFlag=true;try{speechSynthesis.cancel()}catch(e){}}
+}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+/* ================= Composant assistant ================= */
+function mountVoice(slot){
+  const mode=slot.dataset.mode;
+  slot.appendChild(document.getElementById('voiceTpl').content.cloneNode(true));
+  const mic=slot.querySelector('.mic'),st=slot.querySelector('.status'),chat=slot.querySelector('.chat'),meter=slot.querySelector('.meter'),hint=slot.querySelector('.hint');
+  let kind='live',call=null;
+  slot.querySelectorAll('.modes button').forEach(b=>b.onclick=()=>{if(call)return;kind=b.dataset.m;slot.querySelectorAll('.modes button').forEach(x=>x.setAttribute('aria-pressed',x===b));hint.textContent=kind==='guide'?'Scénario rejoué, sans connexion ni crédit':''});
+  const ui={
+    status:t=>st.textContent=t, hint:t=>hint.textContent=t, meter:t=>meter.textContent=t,
+    state:s=>{mic.classList.toggle('live',s==='live');mic.classList.toggle('busy',s==='busy');mic.textContent=s==='idle'?'🎙️':'⏹'},
+    bubble:(who,txt)=>{const d=document.createElement('div');d.className='bub '+who;d.innerHTML=`<span class="who">${who==='ia'?'Assistant IA':'Client'}</span>`;const span=document.createElement('span');span.textContent=txt;d.appendChild(span);chat.appendChild(d);return {append:t=>span.textContent+=t}},
+    sys:t=>{const d=document.createElement('div');d.className='bub sys';d.textContent=t;chat.appendChild(d);chat.scrollTop=1e9},
+    scroll:()=>chat.scrollTop=1e9,
+    onEnd:()=>{call=null}
+  };
+  mic.onclick=()=>{
+    if(call){call.stop('Conversation arrêtée');return}
+    chat.innerHTML='';meter.textContent='';
+    call=kind==='guide'?new GuidedCall(ui,mode):new LiveCall(ui,mode);
+    call.start();
+  };
+}
+
+/* ================= Réglages ================= */
+const dlg=$('#settings');
+VOICES.forEach(v=>{const o=document.createElement('option');o.value=o.textContent=v;$('#sVoice').appendChild(o)});
+function openSettings(){$('#sUrl').value=cfg.url;$('#sPin').value=cfg.pin;$('#sBackend').value=cfg.backend;$('#sVoice').value=cfg.voice;$('#sMax').value=cfg.max;dlg.showModal()}
+$('#openSettings').onclick=openSettings;
+$('#sClose').onclick=()=>dlg.close();
+$('#sSave').onclick=()=>{cfg.url=$('#sUrl').value.trim();cfg.pin=$('#sPin').value.trim();cfg.backend=$('#sBackend').value.trim()||'gpt-6-luna';cfg.voice=$('#sVoice').value;cfg.max=Math.min(15,Math.max(1,+$('#sMax').value||6));store.set('cfg',cfg);dlg.close()};
+// Lien de préconfiguration : …/demo-resto/#url=…&pin=…
+(function(){const h=new URLSearchParams(location.hash.slice(1));if(h.get('url')){cfg.url=h.get('url');if(h.get('pin'))cfg.pin=h.get('pin');store.set('cfg',cfg);history.replaceState(null,'',location.pathname)}})();
+
+/* ================= Démarrage ================= */
+function renderAll(){renderOrder();renderMenu();renderKds();renderResas();renderStats()}
+document.querySelectorAll('.voice-slot').forEach(mountVoice);
+renderAll();showTab('table');
+</script>
+</body>
+</html>
