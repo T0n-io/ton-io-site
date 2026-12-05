@@ -1,0 +1,42 @@
+# Mise en ligne : chaque merge sur `main` envoie le dossier site/ sur ton-io.com (~1 min).
+# Les fichiers listés dans .deploy-exclude ne sont jamais touchés sur le serveur.
+name: Déployer
+on:
+  push:
+    branches: [main]
+    paths: ['site/**', '.deploy-exclude']
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deployer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Sécurité — ne jamais déployer un site vide
+        run: test -f site/index.html || { echo "::error::site/index.html absent : déploiement annulé (l'import a-t-il été mergé ?)"; exit 1; }
+
+      - name: Préparer la connexion SSH
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "${{ secrets.SSH_KEY }}" > ~/.ssh/deploy && chmod 600 ~/.ssh/deploy
+          ssh-keyscan -p "${{ secrets.SSH_PORT }}" "${{ secrets.SSH_HOST }}" >> ~/.ssh/known_hosts 2>/dev/null
+
+      - name: Envoyer le site
+        env:
+          RSH: ssh -i ~/.ssh/deploy -p ${{ secrets.SSH_PORT }}
+          CIBLE: ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}:${{ vars.SITE_PATH || '~/public_html' }}/
+        run: |
+          # --delete supprime sur le serveur ce qui a été retiré du dépôt.
+          # Les fichiers de .deploy-exclude sont exclus, donc jamais envoyés ni supprimés.
+          rsync -az --delete --exclude-from=.deploy-exclude -e "$RSH" site/ "$CIBLE"
+
+      - name: Vérifier que le site répond
+        run: |
+          for u in / /robots.txt /sitemap.xml; do
+            curl -fsS -o /dev/null -w "https://ton-io.com$u : HTTP %{http_code}\n" "https://ton-io.com$u" || echo "::warning::$u ne répond pas"
+          done | tee -a $GITHUB_STEP_SUMMARY

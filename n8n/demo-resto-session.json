@@ -1,0 +1,77 @@
+{
+  "name": "Ton.io Voice — Démo resto : ouverture de session GPT-Live",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "demo-resto-session",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "https://ton-io.com"
+        }
+      },
+      "id": "a1b2c3d4-0001-4000-8000-000000000001",
+      "name": "Webhook démo",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 0],
+      "webhookId": "7d3f2c1e-5b6a-4c8d-9e0f-1a2b3c4d5e6f"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Code de la démo : CHANGE-LE et mets le même dans les réglages de la page (⚙︎)\nconst PIN = 'CHANGE-MOI';\nconst MAX_SESSIONS_PAR_JOUR = 40;\nconst MODELES_REFLEXION = ['gpt-6-luna', 'gpt-6-sol', 'gpt-5.6-terra'];\n\nlet b = $json.body;\nif (typeof b === 'string') { b = JSON.parse(b); }\nelse if (b && typeof b === 'object' && !b.sdp) { try { b = JSON.parse(Object.keys(b)[0]); } catch (e) {} }\nif (!b || b.pin !== PIN) throw new Error('Code de démo invalide');\nif (!['table', 'resa'].includes(b.mode)) throw new Error('Mode inconnu');\nif (typeof b.sdp !== 'string' || !b.sdp.startsWith('v=')) throw new Error('SDP manquant');\nconst s = b.session || {};\nif (typeof s.instructions !== 'string' || s.instructions.length > 40000) throw new Error('Consignes invalides');\n\nconst sd = $getWorkflowStaticData('global');\nconst jour = new Date().toISOString().slice(0, 10);\nif (sd.jour !== jour) { sd.jour = jour; sd.n = 0; }\nsd.n = (sd.n || 0) + 1;\nif (sd.n > MAX_SESSIONS_PAR_JOUR) throw new Error('Quota du jour atteint');\n\nconst d = s.delegation || null;\nif (d && d.type === 'responses' && d.responses && !MODELES_REFLEXION.includes(d.responses.model)) d.responses.model = 'gpt-6-luna';\n\nconst session = {\n  model: 'gpt-live-1.1',\n  instructions: s.instructions,\n  audio: { output: { voice: (s.audio && s.audio.output && s.audio.output.voice) || 'marin' } },\n};\nif (d) session.delegation = d;\nreturn [{ json: { payload: { session, transport: { type: 'webrtc', sdp: b.sdp } } } }];"
+      },
+      "id": "a1b2c3d4-0002-4000-8000-000000000002",
+      "name": "Vérifier et préparer",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [240, 0]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/live/sessions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.payload) }}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          },
+          "timeout": 20000
+        }
+      },
+      "id": "a1b2c3d4-0003-4000-8000-000000000003",
+      "name": "Créer la session OpenAI",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 0]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.body) }}",
+        "options": {
+          "responseCode": "={{ $json.statusCode }}"
+        }
+      },
+      "id": "a1b2c3d4-0004-4000-8000-000000000004",
+      "name": "Répondre à la page",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [720, 0]
+    }
+  ],
+  "connections": {
+    "Webhook démo": { "main": [[{ "node": "Vérifier et préparer", "type": "main", "index": 0 }]] },
+    "Vérifier et préparer": { "main": [[{ "node": "Créer la session OpenAI", "type": "main", "index": 0 }]] },
+    "Créer la session OpenAI": { "main": [[{ "node": "Répondre à la page", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" },
+  "pinData": {}
+}

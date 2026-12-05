@@ -1,0 +1,17 @@
+# Jamais importé ni écrasé/supprimé sur le serveur (fichiers du serveur, secrets, sauvegardes).
+.well-known/
+cgi-bin/
+.ftpquota
+error_log
+*.log
+wp-config*.php
+.user.ini
+php.ini
+*.sql
+*.sql.gz
+*.zip
+*.tar
+*.tar.gz
+*.bak
+*.env
+.env*

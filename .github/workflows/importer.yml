@@ -1,0 +1,47 @@
+# À lancer UNE fois (onglet Actions → « Importer le site en ligne » → Run workflow).
+# Copie ce qui est en ligne sur ton-io.com dans le dossier site/ d'une branche « import/site-en-ligne ».
+# Rien n'est modifié sur le serveur. Les fichiers sensibles ou lourds sont exclus (voir EXCLUS).
+name: Importer le site en ligne
+on: workflow_dispatch
+
+permissions:
+  contents: write
+
+jobs:
+  importer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Préparer la connexion SSH
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "${{ secrets.SSH_KEY }}" > ~/.ssh/deploy && chmod 600 ~/.ssh/deploy
+          ssh-keyscan -p "${{ secrets.SSH_PORT }}" "${{ secrets.SSH_HOST }}" >> ~/.ssh/known_hosts 2>/dev/null
+
+      - name: Inventaire du serveur (affiché dans le résumé)
+        env:
+          RSH: ssh -i ~/.ssh/deploy -p ${{ secrets.SSH_PORT }} ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}
+        run: |
+          {
+            echo "## Dossiers à la racine du compte"; echo '```'
+            $RSH 'ls -la ~' ; echo '```'
+            echo "## Contenu du dossier du site (${{ vars.SITE_PATH || '~/public_html' }})"; echo '```'
+            $RSH "cd ${{ vars.SITE_PATH || '~/public_html' }} && find . -maxdepth 3 -not -path './.well-known*' | sort | head -300" ; echo '```'
+          } >> $GITHUB_STEP_SUMMARY
+
+      - name: Copier le site dans site/
+        env:
+          RSH: ssh -i ~/.ssh/deploy -p ${{ secrets.SSH_PORT }}
+          SOURCE: ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}:${{ vars.SITE_PATH || '~/public_html' }}/
+        run: rsync -az --exclude-from=.deploy-exclude -e "$RSH" "$SOURCE" site/
+
+      - name: Pousser sur la branche import/site-en-ligne
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b import/site-en-ligne
+          git add site
+          git commit -m "Import du site en ligne ($(date +%F))" || echo "Rien de nouveau"
+          git push -f origin import/site-en-ligne
+          echo "Branche poussée : ouvre la PR « import/site-en-ligne → main »." >> $GITHUB_STEP_SUMMARY

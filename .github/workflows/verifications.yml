@@ -1,0 +1,37 @@
+# Vérifications automatiques sur chaque PR : rien de cassé, rien de secret.
+name: Vérifications
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  verifier:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Aucun secret dans le dépôt
+        run: |
+          set +e
+          grep -rnIE "sk-(proj-)?[A-Za-z0-9_-]{20,}|BEGIN [A-Z ]*PRIVATE KEY|AC[0-9a-f]{32}|DB_PASSWORD" --exclude-dir=.git --exclude-dir=.github .
+          if [ $? -eq 0 ]; then echo "::error::Secret probable trouvé : à retirer avant merge"; exit 1; fi
+          echo OK
+      - name: Chaque page HTML a un <title> et une langue
+        run: |
+          err=0
+          for f in $(find site -name '*.html' 2>/dev/null); do
+            grep -qi '<title>' "$f" || { echo "::error file=$f::<title> manquant"; err=1; }
+            grep -qiE '<html[^>]*lang=' "$f" || { echo "::warning file=$f::attribut lang manquant"; }
+          done
+          exit $err
+      - name: Adresse de l'entreprise correcte
+        run: |
+          if grep -rniI "rue de Pontchin" site 2>/dev/null; then echo "::error::Écrire « rue du Pontchin » (registre INSEE)"; exit 1; fi
+          echo OK
+      - name: Les pages de démo ne sont pas indexées
+        run: |
+          err=0
+          for f in $(find site -path '*demo*' -name '*.html' 2>/dev/null); do
+            grep -qi 'noindex' "$f" || { echo "::error file=$f::page de démo sans noindex"; err=1; }
+          done
+          exit $err

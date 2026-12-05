@@ -1,0 +1,25 @@
+# ton-io.com — site de Ton.io (EI d'Antoine THOMAS)
+
+Site **statique** (HTML/CSS/JS, pas de WordPress, pas de base de données), hébergé chez **PlanetHoster N0C**
+(compte `vbxqztqr`, serveur `node70-eu.n0c.com`, port SSH 5022). Le serveur n8n de Ton.io Voice est à part (VPS Hostinger).
+Antoine pilote souvent à la voix depuis son téléphone : reformule en une phrase si la demande est ambiguë.
+
+## Ce que contient le repo
+- `site/` — **exactement** ce qui est en ligne dans `public_html` (index, mentions légales, robots.txt, sitemap.xml, .htaccess, images…).
+- `site/demo-resto/` — démo privée Ton.io Voice (restauration), `noindex`.
+- `n8n/` — exports des workflows n8n (sans aucun secret : la clé OpenAI vit uniquement dans le credential n8n).
+- `.deploy-exclude` — fichiers du serveur jamais envoyés, écrasés ni supprimés (.well-known, cgi-bin, logs, sauvegardes, secrets).
+
+## Flux de travail
+1. Branche depuis `main` : `modif/<sujet>`. Ne jamais pousser directement sur `main`. Une PR = un sujet.
+2. PR → « Vérifications » (aucun secret, `<title>` présent, adresse correcte, démos en noindex).
+3. Antoine relit et merge → « Déployer » envoie `site/` sur https://ton-io.com en ~1 min (rsync --delete : un fichier retiré du repo est retiré du site).
+4. Décrire dans la PR ce qu'Antoine doit vérifier en ligne (URL + quoi regarder).
+
+## Règles
+- Entreprise : Ton.io — Antoine THOMAS (EI), SIREN 891 295 826, **3 rue du Pontchin**, 62690 Agnières (jamais « de Pontchin »).
+- L'e-mail n'apparaît pas sur la page d'accueil, seulement dans les mentions légales.
+- Aucun secret dans le repo (clés API, mots de passe, clé SSH) : ils vont dans les secrets GitHub, le credential n8n ou le coffre d'Antoine.
+- Rien de MC Groupe (Oméo, MBA, UJEO) : ni code, ni données, ni contenu.
+- Pages de démo client : `noindex`, jamais dans le sitemap.
+- Mémoire du projet : Cockpit Notion perso d'Antoine (section Ton.io) et QG « Ton.io Voice ».
