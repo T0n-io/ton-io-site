@@ -14,6 +14,12 @@ Antoine pilote souvent à la voix depuis son téléphone : reformule en une phra
 - Démo resto ↔ n8n : l'adresse du webhook est écrite dans la page ; le code PIN (secret GitHub `DEMO_N8N_PIN`, identique à celui du
   nœud « Vérifier et préparer » dans n8n) est écrit au déploiement dans `config.js` de chaque dossier `demo-…/`, sur le serveur uniquement
   (à ajouter aussi dans `.deploy-exclude`, sinon le rsync le supprime).
+- `site/assets/journal-voix.js` — **journal des conversations**, commun à toutes les démos et à tous les futurs agents vocaux.
+  À la fin de chaque appel en vraie voix (ou si la page se ferme pendant l'appel), il envoie au webhook n8n `journal-conversation`
+  la transcription, chaque action et son résultat, les erreurs, la durée, le coût estimé, la version du site et l'empreinte des consignes.
+  n8n range tout dans la table **« Journal des conversations »** (workflow « Ton.io Voice — Journal des conversations »,
+  export `n8n/journal-conversation.json`). Claude la lit avec le connecteur n8n Ton.io pour contrôler la qualité.
+  **Règle : tout nouvel agent vocal se branche sur ce journal dès sa première version** (une démo guidée hors ligne, elle, n'y écrit pas).
 - `.deploy-exclude` — fichiers du serveur jamais envoyés, écrasés ni supprimés (.well-known, cgi-bin, logs, sauvegardes, secrets).
 
 ## Flux de travail

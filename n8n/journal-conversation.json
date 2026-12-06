@@ -1,0 +1,328 @@
+{
+  "name": "Ton.io Voice — Journal des conversations",
+  "nodes": [
+    {
+      "name": "Webhook journal",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        96
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "journal-conversation",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "https://ton-io.com"
+        }
+      }
+    },
+    {
+      "name": "Vérifier et préparer la ligne",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        96
+      ],
+      "parameters": {
+        "jsCode": "// Journal des conversations Ton.io Voice : une ligne par conversation, pour contrôler la qualité.\n// Le code est le même PIN que celui des démos (nœud « Vérifier et préparer » de chaque workflow de démo).\nconst PINS = ['CHANGE-MOI'];\nconst MAX_PAR_JOUR = 500;\nconst coupe = (v, n) => { const s = typeof v === 'string' ? v : JSON.stringify(v ?? ''); return s.length > n ? s.slice(0, n) + ' …[coupé]' : s; };\n\nlet b = $input.first().json.body;\nif (typeof b === 'string') { b = JSON.parse(b); }\nelse if (b && typeof b === 'object' && !b.agent) {\n  const cles = Object.keys(b);\n  if (cles.length === 1) { try { b = JSON.parse(cles[0]); } catch (e) {} }\n}\nif (!b || !PINS.includes(b.pin)) throw new Error('Code invalide');\nif (typeof b.agent !== 'string' || !/^[a-z0-9-]{2,40}$/.test(b.agent)) throw new Error('Agent inconnu');\n\nconst sd = $getWorkflowStaticData('global');\nconst jour = new Date().toISOString().slice(0, 10);\nif (sd.jour !== jour) { sd.jour = jour; sd.n = 0; }\nsd.n = (sd.n || 0) + 1;\nif (sd.n > MAX_PAR_JOUR) throw new Error('Quota du jour atteint');\n\nconst actions = Array.isArray(b.actions) ? b.actions : [];\nconst debut = new Date(b.debut || Date.now());\nreturn [{ json: {\n  agent: b.agent,\n  mode: coupe(b.mode || '', 40),\n  session: coupe(b.session || '', 80),\n  debut: isNaN(debut) ? new Date().toISOString() : debut.toISOString(),\n  duree_s: Math.max(0, Math.round(+b.duree_s || 0)),\n  version_site: coupe(b.version_site || '', 40),\n  version_consignes: coupe(b.version_consignes || '', 40),\n  modele: coupe(b.modele || '', 60),\n  voix: coupe(b.voix || '', 40),\n  contexte: coupe(b.contexte || {}, 4000),\n  transcription: coupe(b.transcription || [], 60000),\n  actions: coupe(actions, 30000),\n  nb_actions_refusees: actions.filter(a => a && a.resultat && a.resultat.ok === false).length,\n  erreurs: coupe(b.erreurs || [], 4000),\n  fin: coupe(b.fin || '', 200),\n  cout_estime_usd: Math.round((+b.cout_estime_usd || 0) * 1000) / 1000,\n  appareil: coupe(b.appareil || '', 200)\n} }];\n"
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "name": "Ajouter au journal",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        448,
+        0
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "",
+          "cachedResultName": "Journal des conversations"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "agent": "={{ $json.agent }}",
+            "mode": "={{ $json.mode }}",
+            "session": "={{ $json.session }}",
+            "debut": "={{ $json.debut }}",
+            "duree_s": "={{ $json.duree_s }}",
+            "version_site": "={{ $json.version_site }}",
+            "version_consignes": "={{ $json.version_consignes }}",
+            "modele": "={{ $json.modele }}",
+            "voix": "={{ $json.voix }}",
+            "contexte": "={{ $json.contexte }}",
+            "transcription": "={{ $json.transcription }}",
+            "actions": "={{ $json.actions }}",
+            "nb_actions_refusees": "={{ $json.nb_actions_refusees }}",
+            "erreurs": "={{ $json.erreurs }}",
+            "fin": "={{ $json.fin }}",
+            "cout_estime_usd": "={{ $json.cout_estime_usd }}",
+            "appareil": "={{ $json.appareil }}"
+          },
+          "schema": [
+            {
+              "id": "agent",
+              "displayName": "agent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "mode",
+              "displayName": "mode",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "session",
+              "displayName": "session",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "debut",
+              "displayName": "debut",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "duree_s",
+              "displayName": "duree_s",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "version_site",
+              "displayName": "version_site",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "version_consignes",
+              "displayName": "version_consignes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "modele",
+              "displayName": "modele",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "voix",
+              "displayName": "voix",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "contexte",
+              "displayName": "contexte",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "transcription",
+              "displayName": "transcription",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "actions",
+              "displayName": "actions",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "nb_actions_refusees",
+              "displayName": "nb_actions_refusees",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "erreurs",
+              "displayName": "erreurs",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "fin",
+              "displayName": "fin",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "cout_estime_usd",
+              "displayName": "cout_estime_usd",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "appareil",
+              "displayName": "appareil",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Répondre OK",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        672,
+        0
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\"ok\":true}",
+        "options": {
+          "responseCode": 200
+        }
+      }
+    },
+    {
+      "name": "Refuser",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        448,
+        192
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\"ok\":false}",
+        "options": {
+          "responseCode": 403
+        }
+      }
+    },
+    {
+      "name": "Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -32,
+        -96
+      ],
+      "parameters": {
+        "content": "## Journal des conversations Ton.io Voice\nChaque démo (et plus tard chaque agent téléphonique) envoie ici, à la fin d'une conversation : transcription, actions, erreurs, durée, coût estimé. Une ligne par conversation dans la table « Journal des conversations » (colonnes : agent, mode, session, debut, duree_s, version_site, version_consignes, modele, voix, contexte, transcription, actions, nb_actions_refusees, erreurs, fin, cout_estime_usd, appareil), que Claude lit pour contrôler la qualité.\n\n**PIN** : le même que les démos — remplacer CHANGE-MOI après import. **Quota** : 500 lignes par jour.",
+        "color": 5,
+        "width": 608,
+        "height": 320
+      }
+    }
+  ],
+  "connections": {
+    "Webhook journal": {
+      "main": [
+        [
+          {
+            "node": "Vérifier et préparer la ligne",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vérifier et préparer la ligne": {
+      "main": [
+        [
+          {
+            "node": "Ajouter au journal",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Refuser",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ajouter au journal": {
+      "main": [
+        [
+          {
+            "node": "Répondre OK",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "timezone": "Europe/Paris",
+    "executionTimeout": 30,
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "all",
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

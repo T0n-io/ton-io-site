@@ -78,7 +78,7 @@ jobs:
         run: |
           # Toujours écrire le fichier (vide si pas de PIN), pour que la page ne charge jamais une page d'erreur à sa place.
           [ -n "$PIN" ] || echo "::warning::Secret DEMO_N8N_PIN absent : les démos demanderont le code dans ⚙︎."
-          conf=$(jq -cn --arg pin "$PIN" 'if $pin == "" then {} else {pin:$pin} end' | sed 's/^/window.DEMO_CONFIG=/; s/$/;/')
+          conf=$(jq -cn --arg pin "$PIN" --arg v "${GITHUB_SHA::7}" '{version:$v} + (if $pin == "" then {} else {pin:$pin} end)' | sed 's/^/window.DEMO_CONFIG=/; s/$/;/')
           for d in $(find site -mindepth 1 -maxdepth 1 -type d -name 'demo*' -printf '%f\n'); do
             printf '%s\n' "$conf" | $RSH "$HOTE" "cat > $DOSSIER/$d/config.js.tmp && chmod 644 $DOSSIER/$d/config.js.tmp && mv $DOSSIER/$d/config.js.tmp $DOSSIER/$d/config.js"
             echo "Réglages de /$d/ écrits (PIN : $([ -n "$PIN" ] && echo oui || echo non))" | tee -a $GITHUB_STEP_SUMMARY
