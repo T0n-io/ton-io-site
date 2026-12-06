@@ -42,3 +42,17 @@ jobs:
             grep -qs '^Require valid-user' "$d/.htaccess" || { echo "::error file=$d::dossier de démo sans mot de passe (.htaccess manquant)"; err=1; }
           done
           exit $err
+
+  # Les démos sont ouvertes dans un vrai Chrome et leurs scénarios rejoués : aucun appel à n8n ni à OpenAI, aucun crédit consommé.
+  tester-les-demos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Installer le banc d'essai
+        run: pip install -r tests/requirements.txt
+      - name: Rejouer les scénarios des démos
+        run: python -m pytest tests -v --color=yes
+

@@ -18,7 +18,9 @@ Antoine pilote souvent à la voix depuis son téléphone : reformule en une phra
 
 ## Flux de travail
 1. Branche depuis `main` : `modif/<sujet>`. Ne jamais pousser directement sur `main`. Une PR = un sujet.
-2. PR → « Vérifications » (aucun secret, `<title>` présent, adresse correcte, démos en noindex).
+2. PR → « Vérifications » (aucun secret, `<title>` présent, adresse correcte, démos en noindex) puis « tester-les-demos » :
+   `tests/` ouvre chaque démo dans Chrome, sans réseau ni crédit, et rejoue ses scénarios (`python -m pytest tests`).
+   Toute nouvelle démo ou fonction arrive avec ses tests ; un bug corrigé arrive avec le test qui l'aurait attrapé.
 3. Antoine relit et merge → « Déployer » envoie `site/` sur https://ton-io.com en ~1 min (rsync --delete : un fichier retiré du repo est retiré du site).
 4. Décrire dans la PR ce qu'Antoine doit vérifier en ligne (URL + quoi regarder).
 
